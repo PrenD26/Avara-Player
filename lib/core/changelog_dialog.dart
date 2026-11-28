@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 /// Harus sama dengan versi di pubspec.yaml dan CHANGELOG.md.
-const appVersion = '1.0.0';
+const appVersion = '1.0.1';
 
 Future<void> showChangelog(BuildContext context) {
   final text = rootBundle.loadString('CHANGELOG.md');

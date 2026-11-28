@@ -16,6 +16,11 @@ Butuh Flutter 3.27 atau lebih baru dan Visual Studio dengan beban kerja
 Untuk ikon di PC, setelah `flutter create` salin `assets/icon/app_icon.ico`
 ke `windows/runner/resources/`.
 
+## Pasang aplikasi
+Unduh `AvaraPlayer-Setup-x.y.z.exe` dari halaman Releases lalu jalankan.
+Installer belum ditandatangani, jadi Windows SmartScreen bisa memberi
+peringatan.
+
 ## Tanpa memasang Flutter
 
 1. Unggah isi folder ini ke repo GitHub (termasuk folder `.github`).

@@ -1,5 +1,15 @@
 # Changelog Avara Player
 
+## Build 1.0.1 (28 November 2026)
+
+Installer Windows. Belum diuji.
+
+### Baru
+- Installer `AvaraPlayer-Setup` yang menimpa versi lama, dengan pintasan di
+  Start Menu dan pilihan ikon desktop (Claude)
+- Installer terbit otomatis di GitHub Releases untuk setiap versi baru (Claude)
+- Runtime Visual C++ disertakan bersama aplikasi (Claude)
+
 ## Build 1.0.0 (28 November 2026)
 
 Rilis awal. Belum dikompilasi atau diuji.

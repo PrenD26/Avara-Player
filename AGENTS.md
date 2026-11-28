@@ -34,7 +34,7 @@ sebagai satu-satunya catatan bersama.
 7. Gagal membaca file/foto tidak boleh membuat aplikasi mati.
 
 ## Versi dan changelog (wajib untuk semua AI)
-- Versi sekarang: **1.0.0**. Update berikutnya 1.0.1, 1.0.2, dan seterusnya.
+- Versi sekarang: **1.0.1**. Update berikutnya 1.0.2, 1.0.3, dan seterusnya.
 - Satu paket update yang diserahkan ke Frend = satu versi. Versi yang sudah
   diserahkan tidak diubah lagi; perbaikan pun masuk versi baru.
 - Setiap versi baru, ubah bersamaan:
@@ -46,6 +46,12 @@ sebagai satu-satunya catatan bersama.
 - Changelog dibaca pengguna: bahasa sederhana, hanya yang benar-benar
   dikerjakan, dan sebutkan bila belum diuji.
 - Ambil nomor versi dari file terbaru agar dua AI tidak memakai nomor sama.
+
+## Cara menyerahkan update
+- Serahkan sebagai file patch `X.Y.Z.patch` (`git diff`) terhadap kode
+  terbaru, bukan zip penuh. Pastikan lolos `git apply --check`.
+- Push ke cabang utama menjalankan build; versi baru otomatis jadi Release.
+- `AppId` di `installer/avara_player.iss` tidak boleh diubah.
 
 ## Status uji
 - 2026-11-28: kode awal **belum pernah dikompilasi, dites, atau dijalankan**
@@ -59,6 +65,8 @@ sebagai satu-satunya catatan bersama.
 - [x] Foto: penampil layar penuh, zoom, panah kiri/kanan, Esc
 - [x] Foto: JPG, JPEG, PNG, GIF, WEBP, BMP
 - [x] Tes dasar dan build Windows otomatis
+
+- [x] Installer Inno Setup dan GitHub Release otomatis (1.0.1)
 
 ## Sedang dikerjakan
 - (kosong)
@@ -79,7 +87,7 @@ Menu lain:
 - [ ] Musik dan mini player di bar navigasi
 
 Nanti:
-- [ ] Installer `.exe`
+- [ ] Cek versi baru dari dalam aplikasi (auto update), rencana 1.0.2
 - [ ] Google Foto: impor lewat Picker API dan backup. API resmi tidak
       mengizinkan membaca seluruh perpustakaan (sejak 31 Maret 2025)
 - [ ] Android (perlu izin media dan pemilih folder yang berbeda)
@@ -101,3 +109,4 @@ Nanti:
 - 2026-11-28, Claude: ganti nama jadi Avara Player, logo dengan ikon play,
   ikon Windows di workflow, logo di bar navigasi (belum diuji).
 - 2026-11-28, Claude: Build 1.0.0, CHANGELOG.md, tampilan changelog di aplikasi.
+- 2026-11-28, Claude: Build 1.0.1, installer, Release otomatis, aturan patch.
