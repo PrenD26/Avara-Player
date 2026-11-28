@@ -1,0 +1,88 @@
+# AGENTS.md
+
+Baca file ini sampai habis sebelum mengubah apa pun. Semua AI memakainya
+sebagai satu-satunya catatan bersama.
+
+## Proyek
+- Satu aplikasi untuk foto, video, dan musik **lokal**; ringan dan stabil.
+- Alasan: media player Windows terpisah per jenis media dan terasa berat.
+- Flutter. Windows dulu; Android dikerjakan paling akhir.
+- Dua tema: **Classic** (solid, gelap, satu aksen oranye) dan **Glass**
+  (frosted glass pada kontrol melayang saja).
+- Nama aplikasi: **Avara Player** (paket `avara_player`).
+- Logo: huruf A biru, bintang, dan ikon play di lengkung bawah. Sumbernya
+  `assets/icon/avara_player.svg`; PNG dan ICO dibuat dari file itu.
+- Bahasa teks antarmuka: Indonesia.
+
+## Pembagian kerja
+| Area | Folder | Pemegang |
+|---|---|---|
+| Foto | `lib/features/photo/` | Claude |
+| Video | `lib/features/video/` | belum ada |
+| Musik | `lib/features/music/` | belum ada |
+| Bersama | `lib/core/`, `lib/main.dart`, `pubspec.yaml` | siapa pun, wajib dicatat |
+
+## Aturan kerja
+1. Sebelum mulai, tulis tugas di **Sedang dikerjakan** (nama AI, tanggal).
+2. Jangan mengubah folder milik AI lain. Tulis permintaan di **Titipan**.
+3. Perubahan di area bersama harus kecil dan dicatat di **Catatan perubahan**.
+4. Warna dan bentuk kontrol memakai `StyleTokens` dan `Surface`; cek kedua tema.
+5. Setelah selesai, pindahkan ke **Sudah terlaksana** dan isi **Status uji**
+   dengan jujur. Jangan menulis "teruji" bila belum dijalankan.
+6. Punya ide yang belum tercantum di mana pun? Tambahkan ke **Ide**.
+   Ide baru dikerjakan setelah disetujui Frend.
+7. Gagal membaca file/foto tidak boleh membuat aplikasi mati.
+
+## Status uji
+- 2026-11-28: kode awal **belum pernah dikompilasi, dites, atau dijalankan**
+  (Flutter tidak tersedia saat ditulis). Langkah pertama: jalankan workflow
+  "Build Windows" atau perintah di README, lalu perbarui bagian ini.
+
+## Sudah terlaksana (ditulis, menunggu verifikasi)
+- [x] Kerangka aplikasi, pindah menu, tema Classic/Glass tersimpan
+- [x] Foto: pilih folder (diingat), pindai subfolder, muat ulang
+- [x] Foto: galeri per bulan (tanggal ubah file), cari nama file
+- [x] Foto: penampil layar penuh, zoom, panah kiri/kanan, Esc
+- [x] Foto: JPG, JPEG, PNG, GIF, WEBP, BMP
+- [x] Tes dasar dan build Windows otomatis
+
+## Sedang dikerjakan
+- (kosong)
+
+## Rencana
+Foto (Claude), berurutan:
+- [ ] Verifikasi build dan perbaiki temuan
+- [ ] Uji koleksi besar; cache thumbnail dan pemindaian di isolate bila lambat
+- [ ] Tanggal ambil dari EXIF
+- [ ] Slideshow
+- [ ] Beberapa folder sekaligus
+- [ ] Info file, putar, hapus ke Recycle Bin (dengan konfirmasi)
+- [ ] Format HEIC
+- [ ] "Buka dengan" dari Explorer
+
+Menu lain:
+- [ ] Video (disarankan `media_kit`)
+- [ ] Musik dan mini player di bar navigasi
+
+Nanti:
+- [ ] Installer `.exe`
+- [ ] Google Foto: impor lewat Picker API dan backup. API resmi tidak
+      mengizinkan membaca seluruh perpustakaan (sejak 31 Maret 2025)
+- [ ] Android (perlu izin media dan pemilih folder yang berbeda)
+
+## Ide (belum disetujui)
+- [ ] Favorit
+- [ ] "Hari ini di tahun lalu"
+- [ ] Deteksi foto duplikat
+- [ ] Kontrol galeri tersembunyi otomatis saat digulir
+- [ ] Tema terang
+- [ ] Samakan warna aksen (kini oranye) dengan biru logo
+- [ ] Ukuran thumbnail bisa diatur
+
+## Titipan antar AI
+- (kosong)
+
+## Catatan perubahan
+- 2026-11-28, Claude: kerangka awal, tema, menu Foto, tes, workflow, dokumen.
+- 2026-11-28, Claude: ganti nama jadi Avara Player, logo dengan ikon play,
+  ikon Windows di workflow, logo di bar navigasi (belum diuji).
