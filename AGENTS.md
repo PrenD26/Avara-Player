@@ -42,9 +42,10 @@ sebagai satu-satunya catatan bersama.
   2. `appVersion` di `lib/core/changelog_dialog.dart`
   3. Bagian baru **paling atas** di `CHANGELOG.md`:
      `## Build X.Y.Z (tanggal bulan tahun)`, lalu `### Baru`, `### Diubah`,
-     `### Diperbaiki` seperlunya, dengan nama AI di tiap baris.
+     `### Diperbaiki` seperlunya.
 - Changelog dibaca pengguna: bahasa sederhana, hanya yang benar-benar
-  dikerjakan, dan sebutkan bila belum diuji.
+  dikerjakan. **Jangan** tulis nama AI atau status uji di CHANGELOG.md;
+  keduanya dicatat di AGENTS.md (Catatan perubahan dan Status uji).
 - Ambil nomor versi dari file terbaru agar dua AI tidak memakai nomor sama.
 
 ## Cara menyerahkan update
