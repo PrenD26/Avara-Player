@@ -34,7 +34,7 @@ sebagai satu-satunya catatan bersama.
 7. Gagal membaca file/foto tidak boleh membuat aplikasi mati.
 
 ## Versi dan changelog (wajib untuk semua AI)
-- Versi sekarang: **1.0.2**. Update berikutnya 1.0.3, 1.0.4, dan seterusnya.
+- Versi sekarang: **1.0.3**. Update berikutnya 1.0.4, 1.0.5, dan seterusnya.
 - Satu paket update yang diserahkan ke Frend = satu versi. Versi yang sudah
   diserahkan tidak diubah lagi; perbaikan pun masuk versi baru.
 - Setiap versi baru, ubah bersamaan:
@@ -61,6 +61,8 @@ sebagai satu-satunya catatan bersama.
   lolos); Frend menyatakan aman.
 - 2026-11-28: 1.0.2 **belum dikompilasi atau dijalankan**. Alur update baru
   bisa diuji penuh saat 1.0.3 terbit.
+- 2026-11-28: 1.0.2 terbit sebagai Release `v1.0.2`; Frend menyatakan aman.
+- 2026-11-28: 1.0.3 **belum dikompilasi atau dijalankan**.
 
 ## Sudah terlaksana
 - [x] Kerangka aplikasi, pindah menu, tema Classic/Glass tersimpan
@@ -72,13 +74,15 @@ sebagai satu-satunya catatan bersama.
 
 - [x] Installer Inno Setup dan GitHub Release otomatis (1.0.1)
 - [x] Cek dan pasang pembaruan dari dalam aplikasi (1.0.2)
+- [x] Tampilan Foto dan bar navigasi mengikuti mockup (1.0.3)
 
 ## Sedang dikerjakan
 - (kosong)
 
 ## Rencana
 Foto (Claude), berurutan:
-- [ ] Uji koleksi besar; cache thumbnail dan pemindaian di isolate bila lambat
+- [ ] Ditunda atas permintaan Frend: uji koleksi besar, cache thumbnail,
+      pemindaian di isolate
 - [ ] Tanggal ambil dari EXIF
 - [ ] Slideshow
 - [ ] Beberapa folder sekaligus
@@ -114,3 +118,4 @@ Nanti:
 - 2026-11-28, Claude: Build 1.0.0, CHANGELOG.md, tampilan changelog di aplikasi.
 - 2026-11-28, Claude: Build 1.0.1, installer, Release otomatis, aturan patch.
 - 2026-11-28, Claude: Build 1.0.2, pembaruan dari dalam aplikasi (paket `crypto`).
+- 2026-11-28, Claude: Build 1.0.3, tampilan Foto dan bar di `app_shell.dart`.

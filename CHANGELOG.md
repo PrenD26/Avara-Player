@@ -1,5 +1,20 @@
 # Changelog Avara Player
 
+## Build 1.0.3 (28 November 2026)
+
+Penyegaran tampilan menu Foto.
+
+### Baru
+- Foto besar di awal tiap bulan
+- Nama bulan di judul mengikuti posisi gulir
+- Foto sedikit membesar dan nama file muncul saat disorot kursor
+
+### Diubah
+- Tema Classic: bar navigasi datar dengan garis penanda, kontrol lebih ringkas
+- Tema Glass: foto memenuhi jendela, judul bulan besar, pencarian ringkas,
+  dan tombol kaca melayang
+- Tampilan folder kosong lebih jelas
+
 ## Build 1.0.2 (28 November 2026)
 
 Pembaruan dari dalam aplikasi.

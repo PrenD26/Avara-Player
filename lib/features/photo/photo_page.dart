@@ -5,6 +5,9 @@ import 'package:flutter/material.dart';
 
 import '../../core/app_theme.dart';
 import '../../core/settings.dart';
+import 'gallery_layout.dart';
+import 'photo_gallery.dart';
+import 'photo_header.dart';
 import 'photo_item.dart';
 import 'photo_scanner.dart';
 import 'photo_viewer.dart';
@@ -29,6 +32,27 @@ class _PhotoPageState extends State<PhotoPage> {
   String? _message;
   bool _loading = false;
   int _scanId = 0;
+  final _search = TextEditingController();
+  final _scroll = ScrollController();
+
+  /// Tinggi header melayang pada tema Glass.
+  static const _glassHeaderSpace = 112.0;
+
+  @override
+  void dispose() {
+    _search.dispose();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _toTop() {
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+  }
+
+  void _onSearch(String value) {
+    _toTop();
+    setState(() => _query = value);
+  }
 
   @override
   void initState() {
@@ -46,6 +70,7 @@ class _PhotoPageState extends State<PhotoPage> {
 
   Future<void> _scan(String folder) async {
     final id = ++_scanId;
+    _toTop();
     setState(() {
       _loading = true;
       _message = null;
@@ -83,156 +108,121 @@ class _PhotoPageState extends State<PhotoPage> {
     );
   }
 
-  Widget _header() {
-    final folder = widget.settings.photoFolder;
-    final controls = Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        SizedBox(
-          width: 220,
-          child: TextField(
-            onChanged: (value) => setState(() => _query = value),
-            decoration: const InputDecoration(
-              hintText: 'Cari nama file',
-              prefixIcon: Icon(Icons.search),
-              isDense: true,
-              border: InputBorder.none,
-            ),
+  Widget _emptyState(String text, {bool offerPicker = false}) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            Icons.photo_library_outlined,
+            size: 48,
+            color: Colors.white54,
           ),
-        ),
-        IconButton(
-          tooltip: 'Muat ulang',
-          icon: const Icon(Icons.refresh),
-          onPressed: folder == null || _loading ? null : () => _scan(folder),
-        ),
-        FilledButton(
-          onPressed: _pickFolder,
-          child: const Text('Pilih folder'),
-        ),
-      ],
-    );
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Align(
-        alignment: Alignment.topRight,
-        child: Surface(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          child: controls,
-        ),
+          const SizedBox(height: 16),
+          Text(text, textAlign: TextAlign.center),
+          if (offerPicker) ...[
+            const SizedBox(height: 20),
+            FilledButton(
+              onPressed: _pickFolder,
+              child: const Text('Pilih folder'),
+            ),
+          ],
+        ],
       ),
     );
   }
 
-  Widget _gallery() {
-    final tokens = context.tokens;
+  Widget? _status(List<PhotoGroup> groups) {
     if (_loading) return const Center(child: CircularProgressIndicator());
     if (widget.settings.photoFolder == null) {
-      return const Center(child: Text('Pilih folder untuk melihat fotomu.'));
+      return _emptyState(
+        'Pilih folder untuk melihat fotomu.',
+        offerPicker: true,
+      );
     }
-    if (_message != null) return Center(child: Text(_message!));
+    final message = _message;
+    if (message != null) return _emptyState(message, offerPicker: true);
+    if (groups.isEmpty) return _emptyState('Tidak ada foto yang cocok.');
+    return null;
+  }
 
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final glass = tokens.isGlass;
+    final folder = widget.settings.photoFolder;
     final groups = groupPhotos(_photos, query: _query);
-    if (groups.isEmpty) {
-      return const Center(child: Text('Tidak ada foto yang cocok.'));
-    }
-    final ordered = [for (final g in groups) ...g.items];
-    final slivers = <Widget>[
-      // Pada tema Glass, galeri bergulir di bawah header yang melayang.
-      if (tokens.isGlass) const SliverToBoxAdapter(child: SizedBox(height: 88)),
-    ];
-    var offset = 0;
-    for (final group in groups) {
-      final start = offset;
-      offset += group.items.length;
-      slivers.add(
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 20, 16, 10),
-            child: Text(
-              group.label,
-              style: TextStyle(
-                fontSize: tokens.isGlass ? 32 : 20,
-                fontWeight: FontWeight.w700,
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final metrics = GridMetrics(
+          constraints.maxWidth - tokens.pagePadding * 2,
+          tokens.tileGap,
+        );
+        final top = glass ? _glassHeaderSpace : 0.0;
+        final starts = sectionStarts(
+          [for (final g in groups) g.items.length],
+          metrics,
+          top,
+        );
+        final status = _status(groups);
+
+        final header = PhotoHeader(
+          search: _search,
+          onSearch: _onSearch,
+          onPickFolder: _pickFolder,
+          onRefresh: folder == null || _loading ? null : () => _scan(folder),
+          title: (builder) => ListenableBuilder(
+            listenable: _scroll,
+            builder: (context, _) {
+              if (status != null) return builder('Foto');
+              final offset = _scroll.hasClients ? _scroll.offset : 0.0;
+              final index = sectionAt(starts, offset + (glass ? 100 : 20));
+              return builder(groups[index].label);
+            },
+          ),
+        );
+
+        final content = status ??
+            PhotoGallery(
+              groups: groups,
+              metrics: metrics,
+              controller: _scroll,
+              topInset: top,
+              bottomInset: widget.bottomInset,
+              onOpen: _open,
+            );
+
+        return Stack(
+          children: [
+            Positioned.fill(
+              child: Padding(
+                padding: EdgeInsets.only(top: glass ? 0 : 84),
+                child: content,
               ),
             ),
-          ),
-        ),
-      );
-      slivers.add(
-        SliverGrid.builder(
-          gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-            maxCrossAxisExtent: 220,
-            mainAxisSpacing: tokens.tileGap,
-            crossAxisSpacing: tokens.tileGap,
-          ),
-          itemCount: group.items.length,
-          itemBuilder: (context, i) => _PhotoTile(
-            key: ValueKey(group.items[i].path),
-            photo: group.items[i],
-            onTap: () => _open(ordered, start + i),
-          ),
-        ),
-      );
-    }
-    slivers.add(
-      SliverToBoxAdapter(child: SizedBox(height: widget.bottomInset)),
-    );
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: tokens.pagePadding),
-      child: CustomScrollView(slivers: slivers),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final glass = context.tokens.isGlass;
-    return Stack(
-      children: [
-        Positioned.fill(
-          child: Padding(
-            padding: EdgeInsets.only(top: glass ? 0 : 88),
-            child: _gallery(),
-          ),
-        ),
-        Positioned(top: 0, left: 0, right: 0, child: _header()),
-      ],
-    );
-  }
-}
-
-class _PhotoTile extends StatelessWidget {
-  const _PhotoTile({super.key, required this.photo, required this.onTap});
-
-  final PhotoItem photo;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(context.tokens.tileRadius),
-      child: Semantics(
-        button: true,
-        label: photo.name,
-        child: Material(
-          color: const Color(0xFF1C1C20),
-          child: InkWell(
-            onTap: onTap,
-            child: Ink.image(
-              // Didekode kecil agar hemat memori.
-              image: ResizeImage(
-                FileImage(File(photo.path)),
-                width: 440,
-                height: 440,
-                policy: ResizeImagePolicy.fit,
+            if (glass)
+              const Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                height: 140,
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0x99000000), Color(0x00000000)],
+                      ),
+                    ),
+                  ),
+                ),
               ),
-              fit: BoxFit.cover,
-              onImageError: (_, __) {},
-            ),
-          ),
-        ),
-      ),
+            Positioned(top: 0, left: 0, right: 0, child: header),
+          ],
+        );
+      },
     );
   }
 }

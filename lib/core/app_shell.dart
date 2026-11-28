@@ -52,49 +52,50 @@ class _AppShellState extends State<AppShell> {
         const MusicPage(),
       ],
     );
-    final bar = Surface(
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Image.asset(
-              'assets/icon/avara_player.png',
-              width: 36,
-              height: 36,
-              semanticLabel: 'Avara Player',
-            ),
-          ),
-          for (var i = 0; i < _labels.length; i++)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2),
-              child: TextButton(
-                style: TextButton.styleFrom(
-                  minimumSize: const Size(80, 48),
-                  foregroundColor: i == _index
-                      ? (glass ? Colors.black : accentColor)
-                      : Colors.white70,
-                  backgroundColor:
-                      glass && i == _index ? Colors.white : null,
-                ),
-                onPressed: () => setState(() => _index = i),
-                child: Text(_labels[i]),
-              ),
-            ),
-          IconButton(
-            tooltip: 'Pembaruan',
-            icon: const Icon(Icons.history),
-            onPressed: () => showChangelog(context),
-          ),
-          IconButton(
-            tooltip: glass ? 'Ganti ke tema Classic' : 'Ganti ke tema Glass',
-            icon: const Icon(Icons.contrast),
-            onPressed: () => widget.settings
-                .setStyle(glass ? AppStyle.classic : AppStyle.glass),
-          ),
-        ],
+    final logo = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: Image.asset(
+        'assets/icon/avara_player.png',
+        width: 36,
+        height: 36,
+        semanticLabel: 'Avara Player',
       ),
     );
+    final tabs = [
+      for (var i = 0; i < _labels.length; i++)
+        _Tab(
+          label: _labels[i],
+          selected: i == _index,
+          onPressed: () => setState(() => _index = i),
+        ),
+    ];
+    final actions = [
+      IconButton(
+        tooltip: 'Pembaruan',
+        icon: const Icon(Icons.history, size: 20),
+        onPressed: () => showChangelog(context),
+      ),
+      IconButton(
+        tooltip: glass ? 'Ganti ke tema Classic' : 'Ganti ke tema Glass',
+        icon: const Icon(Icons.contrast, size: 20),
+        onPressed: () => widget.settings
+            .setStyle(glass ? AppStyle.classic : AppStyle.glass),
+      ),
+    ];
+    // Glass: dock melayang. Classic: baris datar selebar jendela.
+    final bar = glass
+        ? Surface(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [logo, ...tabs, ...actions],
+            ),
+          )
+        : Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+            child: Row(
+              children: [logo, ...tabs, const Spacer(), ...actions],
+            ),
+          );
 
     // Struktur pohon dibuat tetap (Stack > Column > Expanded) supaya state
     // halaman tidak hilang saat tema diganti.
@@ -105,8 +106,7 @@ class _AppShellState extends State<AppShell> {
             child: Column(
               children: [
                 Expanded(child: pages),
-                if (!glass)
-                  Padding(padding: const EdgeInsets.all(12), child: bar),
+                if (!glass) bar,
               ],
             ),
           ),
@@ -118,6 +118,57 @@ class _AppShellState extends State<AppShell> {
               child: Center(child: bar),
             ),
         ],
+      ),
+    );
+  }
+}
+
+class _Tab extends StatelessWidget {
+  const _Tab({
+    required this.label,
+    required this.selected,
+    required this.onPressed,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final glass = context.tokens.isGlass;
+    final button = TextButton(
+      style: TextButton.styleFrom(
+        minimumSize: const Size(84, 48),
+        foregroundColor: selected
+            ? (glass ? Colors.black : Colors.white)
+            : (glass ? Colors.white : const Color(0xFFA6A6AD)),
+        backgroundColor: glass && selected ? Colors.white : null,
+        textStyle: TextStyle(
+          fontSize: 15,
+          fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
+        ),
+      ),
+      onPressed: onPressed,
+      child: Text(label),
+    );
+    return Semantics(
+      selected: selected,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 2),
+        child: glass
+            ? button
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  button,
+                  Container(
+                    width: 40,
+                    height: 2,
+                    color: selected ? accentColor : Colors.transparent,
+                  ),
+                ],
+              ),
       ),
     );
   }

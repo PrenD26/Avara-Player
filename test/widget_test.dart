@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:avara_player/core/changelog_dialog.dart';
 import 'package:avara_player/core/update_service.dart';
+import 'package:avara_player/features/photo/gallery_layout.dart';
 import 'package:avara_player/features/photo/photo_item.dart';
 import 'package:avara_player/features/photo/photo_scanner.dart';
 
@@ -47,6 +48,22 @@ void main() {
     expect(ok?.sha256Hex, 'abc');
     expect(parseRelease(release('https://example.com/$file')), isNull);
     expect(parseRelease({'message': 'Not Found'}), isNull);
+  });
+
+  test('tinggi galeri dan bulan aktif', () {
+    // Lebar 906 dengan jarak 2: 5 kolom.
+    final m = GridMetrics(908, 2);
+    expect(m.columns, 5);
+    expect(m.tile, 180);
+    expect(m.hasHero(6), isFalse);
+    expect(m.hasHero(7), isTrue);
+    expect(m.bodyHeight(7), 362);
+    expect(m.bodyHeight(8), 544);
+    expect(m.bodyHeight(5), 180);
+    final starts = sectionStarts([7, 5], m, 100);
+    expect(starts, [100, 462]);
+    expect(sectionAt(starts, 461), 0);
+    expect(sectionAt(starts, 462), 1);
   });
 
   test('hanya format yang didukung', () {

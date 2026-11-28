@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import 'update_dialog.dart';
 
 /// Harus sama dengan versi di pubspec.yaml dan CHANGELOG.md.
-const appVersion = '1.0.2';
+const appVersion = '1.0.3';
 
 Future<void> showChangelog(BuildContext context) {
   final text = rootBundle.loadString('CHANGELOG.md');
