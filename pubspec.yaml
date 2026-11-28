@@ -1,7 +1,7 @@
 name: avara_player
 description: Avara Player, aplikasi foto, video, dan musik lokal.
 publish_to: none
-version: 1.0.5+6
+version: 1.0.6+7
 
 environment:
   sdk: ">=3.6.0 <4.0.0"
@@ -10,8 +10,11 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  audio_metadata_reader: ^1.0.0
   crypto: ^3.0.3
   file_selector: ^1.0.3
+  media_kit: ^1.1.0
+  media_kit_libs_windows_audio: ^1.0.0
   shared_preferences: ^2.3.0
 
 dev_dependencies:

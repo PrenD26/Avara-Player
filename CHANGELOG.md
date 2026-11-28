@@ -1,5 +1,23 @@
 # Changelog Avara Player
 
+## Build 1.0.6 (28 November 2026)
+
+Menu Musik sudah bisa dipakai.
+
+### Baru
+- Menu Musik: pilih folder musik (diingat), subfolder ikut dipindai di latar
+  belakang
+- Daftar lagu langsung tampil saat aplikasi dibuka; judul, artis, album, dan
+  lama lagu dibaca dari tag file, dan bila tidak ada tag dipakai nama file
+- Pencarian menurut judul, artis, atau album
+- Pemutar: putar/jeda, lagu sebelumnya/berikutnya, geser posisi, volume, acak,
+  dan ulangi semua lagu atau satu lagu
+- Format MP3, FLAC, WAV, M4A, AAC, OGG, dan OPUS
+- Tampilan daftar dan bar pemutar mengikuti tema Classic dan Glass
+
+### Diubah
+- Ukuran installer bertambah karena membawa mesin pemutar audio
+
 ## Build 1.0.5 (28 November 2026)
 
 Menu Foto lebih hemat memori dan tidak mudah tersendat.

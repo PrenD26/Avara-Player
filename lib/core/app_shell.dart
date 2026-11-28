@@ -49,7 +49,10 @@ class _AppShellState extends State<AppShell> {
           bottomInset: glass ? _dockSpace : 0,
         ),
         const VideoPage(),
-        const MusicPage(),
+        MusicPage(
+          settings: widget.settings,
+          bottomInset: glass ? _dockSpace : 0,
+        ),
       ],
     );
     final logo = Padding(

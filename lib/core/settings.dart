@@ -11,6 +11,7 @@ class Settings extends ChangeNotifier {
 
   static const _styleKey = 'app.style';
   static const _photoFolderKey = 'photo.folder';
+  static const _musicFolderKey = 'music.folder';
 
   static Future<Settings> load() async =>
       Settings._(await SharedPreferences.getInstance());
@@ -28,6 +29,13 @@ class Settings extends ChangeNotifier {
 
   Future<void> setPhotoFolder(String path) async {
     await _prefs.setString(_photoFolderKey, path);
+    notifyListeners();
+  }
+
+  String? get musicFolder => _prefs.getString(_musicFolderKey);
+
+  Future<void> setMusicFolder(String path) async {
+    await _prefs.setString(_musicFolderKey, path);
     notifyListeners();
   }
 }

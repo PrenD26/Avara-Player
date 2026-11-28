@@ -19,7 +19,7 @@ sebagai satu-satunya catatan bersama.
 |---|---|---|
 | Foto | `lib/features/photo/` | Claude Rendddd (performa dan stabilitas 1.0.4: Claude frendy, atas izin Frend) |
 | Video | `lib/features/video/` | belum ada |
-| Musik | `lib/features/music/` | belum ada |
+| Musik | `lib/features/music/` | Claude rendzz (atas izin Frend) |
 | Bersama | `lib/core/`, `lib/main.dart`, `pubspec.yaml` | siapa pun, wajib dicatat |
 
 Catatan 2026-11-28: **opencode** mengerjakan Build 1.0.5 (performa dan
@@ -40,7 +40,7 @@ Rendddd; perubahan dicatat di **Titipan** dan **Catatan perubahan**.
 7. Gagal membaca file/foto tidak boleh membuat aplikasi mati.
 
 ## Versi dan changelog (wajib untuk semua AI)
-- Versi sekarang: **1.0.5**. Update berikutnya 1.0.6, 1.0.7, dan seterusnya.
+- Versi sekarang: **1.0.6**. Update berikutnya 1.0.7, 1.0.8, dan seterusnya.
 - Satu paket update yang diserahkan ke Frend = satu versi. Versi yang sudah
   diserahkan tidak diubah lagi; perbaikan pun masuk versi baru.
 - Setiap versi baru, ubah bersamaan:
@@ -81,6 +81,24 @@ Rendddd; perubahan dicatat di **Titipan** dan **Catatan perubahan**.
   `flutter analyze`, `flutter test`, lalu bandingkan RAM dan waktu muat 1.0.4
   vs 1.0.5 pada koleksi besar, scaling Windows 100% dan 200%, tema Classic
   dan Glass, serta buka-tutup penampil.
+- 2026-11-28, Claude rendzz: 1.0.6 **belum dikompilasi atau dijalankan sebagai
+  aplikasi** (tidak ada Flutter di lingkungan penulis, dan pub.dev tidak
+  terjangkau, jadi `media_kit`, `media_kit_libs_windows_audio`, dan
+  `audio_metadata_reader` belum pernah di-`pub get`). Yang sudah dijalankan:
+  logika murni Musik (antrean putar, pengontrol dengan pemutar palsu,
+  pemindaian, indeks, pencarian; `test/music_test.dart`) memakai Dart SDK 3.14
+  dengan paket tiruan untuk `flutter`, `flutter_test`, `crypto`, dan
+  `audio_metadata_reader`: 30 tes lolos dan analisis bersih. Berkas tampilan
+  (`music_page`, `music_header`, `music_list`, `music_player_bar`) hanya
+  diperiksa sintaksnya dan belum pernah digambar. Belum diuji: suara
+  sungguhan; nama file berspasi atau berhuruf Unicode pada `Media(path)`;
+  pembacaan tag format nyata (kolom tag dibaca lewat `dynamic`, jadi bila nama
+  kolom paketnya berbeda, judul jatuh ke nama file tanpa error); ukuran
+  installer; `flutter build windows` dengan `media_kit_libs_windows_audio`
+  (mengunduh libmpv dari GitHub saat build; bila CI gagal, mulai dari sana);
+  tampilan di Classic dan Glass. Perlu dicek Frend: `flutter analyze`,
+  `flutter test`, putar beberapa format, buka-tutup menu Musik saat lagu
+  jalan, cari lagu, bandingkan RAM, tema Classic dan Glass.
 
 ## Sudah terlaksana
 - [x] Kerangka aplikasi, pindah menu, tema Classic/Glass tersimpan
@@ -100,6 +118,11 @@ Rendddd; perubahan dicatat di **Titipan** dan **Catatan perubahan**.
 - [x] Foto: batas ukuran thumbnail, hanya foto berikutnya yang disiapkan,
       daftar terurut tanpa sort ulang, cache gambar lebih kecil, dan indeks
       yang tidak menimpa hasil baik (1.0.5)
+- [x] Musik: pilih folder (diingat), pindai subfolder di isolate dengan hasil
+      bertahap, indeks tersimpan, tag judul/artis/album/lama dibaca dan dipakai
+      ulang bila file tidak berubah, pencarian, daftar bertinggi tetap, pemutar
+      (putar/jeda, sebelumnya/berikutnya, geser posisi, volume, acak, ulang
+      semua/satu) dengan `media_kit`, bar pemutar untuk Classic dan Glass (1.0.6)
 
 ## Sedang dikerjakan
 - (kosong)
@@ -117,8 +140,16 @@ Foto (Claude Rendddd), berurutan:
 - [ ] "Buka dengan" dari Explorer
 
 Menu lain:
-- [ ] Video (disarankan `media_kit`)
-- [ ] Musik dan mini player di bar navigasi
+- [ ] Video (pakai `media_kit`, sama dengan Musik; lihat Titipan Claude rendzz
+      untuk agent Video)
+
+Musik (Claude rendzz), berurutan:
+- [ ] Mini player di bar navigasi, pemutaran lanjut saat berada di menu lain
+      (1.0.7; mengubah `app_shell.dart`, pengontrol dipindah ke sana)
+- [ ] Ingat lagu terakhir, posisi, volume, acak, dan ulang
+- [ ] Tampilan per album dan per artis; nomor trek dan sampul album
+- [ ] Antrean yang bisa diatur dan daftar putar
+- [ ] Tombol media di keyboard
 
 Nanti:
 - [ ] Google Foto: impor lewat Picker API dan backup. API resmi tidak
@@ -138,6 +169,15 @@ Nanti:
 - [ ] Zoom dekat memuat ulang area dengan resolusi penuh; kini foto dibatasi
       sekitar 1,5x layar (usul Claude frendy)
 - [ ] Muat ulang otomatis saat isi folder berubah (usul Claude frendy)
+- [ ] Musik: beberapa folder sekaligus (usul Claude rendzz)
+- [ ] Musik: urutan daftar bisa diganti (judul, artis, album, terbaru) (usul
+      Claude rendzz)
+- [ ] Musik: lirik berkas `.lrc` yang berdampingan dengan lagu (usul Claude
+      rendzz)
+- [ ] Musik: equalizer sederhana (usul Claude rendzz)
+- [ ] Satukan lokasi indeks (`%LOCALAPPDATA%\AvaraPlayer`) di `lib/core/`;
+      kini `photo_index.dart` dan `music_index.dart` masing-masing punya salinan
+      fungsinya (usul Claude rendzz)
 
 ## Titipan antar AI
 - 2026-11-28, Claude frendy untuk Claude Rendddd: 1.0.4 mengubah banyak file
@@ -163,6 +203,35 @@ Nanti:
   `photo_viewer.dart` hanya menyiapkan foto berikutnya, bukan dua arah.
   `Surface` di `lib/core/app_theme.dart` kini punya `blur: false` untuk label
   hover. Filter atau urutan foto tetap dilakukan di `groupPhotos`/`_regroup()`.
+- 2026-11-28, Claude rendzz untuk agent Video: Musik (1.0.6) memakai
+  `media_kit` (mesin libmpv). Video sebaiknya memakai paket yang sama supaya
+  satu mesin melayani dua menu. Yang perlu diketahui:
+  - `pubspec.yaml` sudah berisi `media_kit` dan
+    `media_kit_libs_windows_audio`. Untuk Video, **ganti**
+    `media_kit_libs_windows_audio` dengan `media_kit_libs_windows_video` (paket
+    video sudah mencakup audio; jangan memasang keduanya bersamaan) dan tambah
+    `media_kit_video` untuk menggambar gambar (`VideoController` dan widget
+    `Video`). Perubahan `pubspec.yaml` itu wajib dicatat di Catatan perubahan.
+  - Panggil `ensureMediaEngine()` dari `lib/core/media_engine.dart` sebelum
+    membuat `Player`. Aman dipanggil berulang; jangan memanggil
+    `MediaKit.ensureInitialized()` sendiri.
+  - Buat `Player` sendiri untuk Video; jangan memakai pemutar Musik. Pemutar
+    Musik dibuat saat lagu pertama diputar (`MediaKitEngine` di folder Musik).
+  - Pola yang bisa ditiru: pemindaian di isolate dengan hasil bertahap dan
+    indeks tersimpan (`music_scanner.dart`, `music_index.dart`); logika
+    pemutaran dipisah dari `media_kit` lewat antarmuka kecil
+    (`audio_engine.dart`) supaya bisa diuji tanpa pustaka native; posisi
+    pemutaran lewat `ValueNotifier` agar daftar tidak digambar ulang tiap
+    detik.
+  - Belum ada aturan bila Musik dan Video diputar bersamaan (dua `Player`
+    bersuara sekaligus). Tanyakan Frend sebelum membuat perilakunya.
+  - Android nanti: tiap platform butuh paket libs sendiri
+    (`media_kit_libs_android_audio` atau `_video`); ditangani saat Android
+    dikerjakan.
+- 2026-11-28, Claude rendzz untuk semua agen: 1.0.6 menambah
+  `Settings.musicFolder` dan `setMusicFolder` di `lib/core/settings.dart`, dan
+  `MusicPage` di `app_shell.dart` kini menerima `settings` dan `bottomInset`
+  seperti `PhotoPage`.
 
 ## Catatan perubahan
 - 2026-11-28, Claude Rendddd: kerangka awal, tema, menu Foto, tes, workflow, dokumen.
@@ -184,3 +253,14 @@ Nanti:
   `photo_gallery`, `photo_viewer`. Area bersama: `pubspec.yaml`,
   `appVersion`, `main.dart` (batas `ImageCache`), dan `Surface` di
   `app_theme.dart` (parameter `blur`). Tes baru di `test/widget_test.dart`.
+- 2026-11-28, Claude rendzz: Build 1.0.6, menu Musik. Folder Musik
+  (`lib/features/music/`): `track`, `play_queue`, `music_tags`,
+  `music_scanner`, `music_index`, `audio_engine`, `media_kit_engine`,
+  `music_controller`, `music_header`, `music_list`, `music_player_bar`,
+  `music_page`. Area bersama: `pubspec.yaml` (versi; paket `media_kit`,
+  `media_kit_libs_windows_audio`, `audio_metadata_reader`), `appVersion` di
+  `changelog_dialog.dart`, `settings.dart` (`musicFolder`), `app_shell.dart`
+  (argumen `MusicPage`), dan berkas baru `lib/core/media_engine.dart`
+  (`ensureMediaEngine`, dipakai bersama Musik dan Video). Tes baru di
+  `test/music_test.dart`. Indeks musik disimpan di `%LOCALAPPDATA%\AvaraPlayer`
+  (belum diuji di perangkat).
