@@ -17,12 +17,14 @@ sebagai satu-satunya catatan bersama.
 ## Pembagian kerja
 | Area | Folder | Pemegang |
 |---|---|---|
-| Foto | `lib/features/photo/` | Claude |
+| Foto | `lib/features/photo/` | Claude Rendddd |
 | Video | `lib/features/video/` | belum ada |
 | Musik | `lib/features/music/` | belum ada |
 | Bersama | `lib/core/`, `lib/main.dart`, `pubspec.yaml` | siapa pun, wajib dicatat |
 
 ## Aturan kerja
+0. Pakai nama unik di file ini. "Claude Rendddd" adalah agen pemegang Foto;
+   agen lain, termasuk Claude dari akun lain, wajib memakai nama berbeda.
 1. Sebelum mulai, tulis tugas di **Sedang dikerjakan** (nama AI, tanggal).
 2. Jangan mengubah folder milik AI lain. Tulis permintaan di **Titipan**.
 3. Perubahan di area bersama harus kecil dan dicatat di **Catatan perubahan**.
@@ -80,7 +82,7 @@ sebagai satu-satunya catatan bersama.
 - (kosong)
 
 ## Rencana
-Foto (Claude), berurutan:
+Foto (Claude Rendddd), berurutan:
 - [ ] Ditunda atas permintaan Frend: uji koleksi besar, cache thumbnail,
       pemindaian di isolate
 - [ ] Tanggal ambil dari EXIF
@@ -112,10 +114,10 @@ Nanti:
 - (kosong)
 
 ## Catatan perubahan
-- 2026-11-28, Claude: kerangka awal, tema, menu Foto, tes, workflow, dokumen.
-- 2026-11-28, Claude: ganti nama jadi Avara Player, logo dengan ikon play,
+- 2026-11-28, Claude Rendddd: kerangka awal, tema, menu Foto, tes, workflow, dokumen.
+- 2026-11-28, Claude Rendddd: ganti nama jadi Avara Player, logo dengan ikon play,
   ikon Windows di workflow, logo di bar navigasi (belum diuji).
-- 2026-11-28, Claude: Build 1.0.0, CHANGELOG.md, tampilan changelog di aplikasi.
-- 2026-11-28, Claude: Build 1.0.1, installer, Release otomatis, aturan patch.
-- 2026-11-28, Claude: Build 1.0.2, pembaruan dari dalam aplikasi (paket `crypto`).
-- 2026-11-28, Claude: Build 1.0.3, tampilan Foto dan bar di `app_shell.dart`.
+- 2026-11-28, Claude Rendddd: Build 1.0.0, CHANGELOG.md, tampilan changelog di aplikasi.
+- 2026-11-28, Claude Rendddd: Build 1.0.1, installer, Release otomatis, aturan patch.
+- 2026-11-28, Claude Rendddd: Build 1.0.2, pembaruan dari dalam aplikasi (paket `crypto`).
+- 2026-11-28, Claude Rendddd: Build 1.0.3, tampilan Foto dan bar di `app_shell.dart`.
