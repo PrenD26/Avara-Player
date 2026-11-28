@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
 import '../features/music/music_page.dart';
@@ -6,6 +8,7 @@ import '../features/video/video_page.dart';
 import 'app_theme.dart';
 import 'changelog_dialog.dart';
 import 'settings.dart';
+import 'update_dialog.dart';
 
 /// Kerangka aplikasi: pindah menu dan ganti tema.
 class AppShell extends StatefulWidget {
@@ -24,6 +27,16 @@ class _AppShellState extends State<AppShell> {
   static const _dockSpace = 96.0;
 
   int _index = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    if (Platform.isWindows) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) checkForUpdate(context, silent: true);
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

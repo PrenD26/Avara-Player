@@ -34,3 +34,5 @@ Name: "{autodesktop}\Avara Player"; Filename: "{app}\avara_player.exe"; Tasks: d
 
 [Run]
 Filename: "{app}\avara_player.exe"; Description: "{cm:LaunchProgram,Avara Player}"; Flags: nowait postinstall skipifsilent
+; Update dari dalam aplikasi (mode senyap): buka lagi setelah terpasang.
+Filename: "{app}\avara_player.exe"; Flags: nowait; Check: WizardSilent

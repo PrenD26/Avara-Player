@@ -34,7 +34,7 @@ sebagai satu-satunya catatan bersama.
 7. Gagal membaca file/foto tidak boleh membuat aplikasi mati.
 
 ## Versi dan changelog (wajib untuk semua AI)
-- Versi sekarang: **1.0.1**. Update berikutnya 1.0.2, 1.0.3, dan seterusnya.
+- Versi sekarang: **1.0.2**. Update berikutnya 1.0.3, 1.0.4, dan seterusnya.
 - Satu paket update yang diserahkan ke Frend = satu versi. Versi yang sudah
   diserahkan tidak diubah lagi; perbaikan pun masuk versi baru.
 - Setiap versi baru, ubah bersamaan:
@@ -52,14 +52,17 @@ sebagai satu-satunya catatan bersama.
 - Serahkan sebagai file patch `X.Y.Z.patch` (`git diff`) terhadap kode
   terbaru, bukan zip penuh. Pastikan lolos `git apply --check`.
 - Push ke cabang utama menjalankan build; versi baru otomatis jadi Release.
+- Update otomatis bergantung pada nama repo, tag `vX.Y.Z`, dan nama file
+  `AvaraPlayer-Setup-X.Y.Z.exe`. Jangan diubah.
 - `AppId` di `installer/avara_player.iss` tidak boleh diubah.
 
 ## Status uji
-- 2026-11-28: kode awal **belum pernah dikompilasi, dites, atau dijalankan**
-  (Flutter tidak tersedia saat ditulis). Langkah pertama: jalankan workflow
-  "Build Windows" atau perintah di README, lalu perbarui bagian ini.
+- 2026-11-28: 1.0.1 terbit sebagai Release `v1.0.1` (analisis, tes, dan build
+  lolos); Frend menyatakan aman.
+- 2026-11-28: 1.0.2 **belum dikompilasi atau dijalankan**. Alur update baru
+  bisa diuji penuh saat 1.0.3 terbit.
 
-## Sudah terlaksana (ditulis, menunggu verifikasi)
+## Sudah terlaksana
 - [x] Kerangka aplikasi, pindah menu, tema Classic/Glass tersimpan
 - [x] Foto: pilih folder (diingat), pindai subfolder, muat ulang
 - [x] Foto: galeri per bulan (tanggal ubah file), cari nama file
@@ -68,13 +71,13 @@ sebagai satu-satunya catatan bersama.
 - [x] Tes dasar dan build Windows otomatis
 
 - [x] Installer Inno Setup dan GitHub Release otomatis (1.0.1)
+- [x] Cek dan pasang pembaruan dari dalam aplikasi (1.0.2)
 
 ## Sedang dikerjakan
 - (kosong)
 
 ## Rencana
 Foto (Claude), berurutan:
-- [ ] Verifikasi build dan perbaiki temuan
 - [ ] Uji koleksi besar; cache thumbnail dan pemindaian di isolate bila lambat
 - [ ] Tanggal ambil dari EXIF
 - [ ] Slideshow
@@ -88,7 +91,6 @@ Menu lain:
 - [ ] Musik dan mini player di bar navigasi
 
 Nanti:
-- [ ] Cek versi baru dari dalam aplikasi (auto update), rencana 1.0.2
 - [ ] Google Foto: impor lewat Picker API dan backup. API resmi tidak
       mengizinkan membaca seluruh perpustakaan (sejak 31 Maret 2025)
 - [ ] Android (perlu izin media dan pemilih folder yang berbeda)
@@ -111,3 +113,4 @@ Nanti:
   ikon Windows di workflow, logo di bar navigasi (belum diuji).
 - 2026-11-28, Claude: Build 1.0.0, CHANGELOG.md, tampilan changelog di aplikasi.
 - 2026-11-28, Claude: Build 1.0.1, installer, Release otomatis, aturan patch.
+- 2026-11-28, Claude: Build 1.0.2, pembaruan dari dalam aplikasi (paket `crypto`).

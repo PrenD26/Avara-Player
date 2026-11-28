@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'update_dialog.dart';
+
 /// Harus sama dengan versi di pubspec.yaml dan CHANGELOG.md.
-const appVersion = '1.0.1';
+const appVersion = '1.0.2';
 
 Future<void> showChangelog(BuildContext context) {
   final text = rootBundle.loadString('CHANGELOG.md');
   return showDialog<void>(
     context: context,
-    builder: (context) => AlertDialog(
+    builder: (dialogContext) => AlertDialog(
       title: const Text('Pembaruan (versi $appVersion)'),
       content: SizedBox(
         width: 520,
@@ -31,7 +33,14 @@ Future<void> showChangelog(BuildContext context) {
       ),
       actions: [
         TextButton(
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: () {
+            Navigator.of(dialogContext).pop();
+            checkForUpdate(context);
+          },
+          child: const Text('Cek pembaruan'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(),
           child: const Text('Tutup'),
         ),
       ],

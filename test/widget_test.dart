@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:avara_player/core/changelog_dialog.dart';
+import 'package:avara_player/core/update_service.dart';
 import 'package:avara_player/features/photo/photo_item.dart';
 import 'package:avara_player/features/photo/photo_scanner.dart';
 
@@ -18,6 +19,34 @@ void main() {
         .group(1);
     expect(latest, version);
     expect(appVersion, version);
+  });
+
+  test('perbandingan versi memakai angka', () {
+    expect(isNewerVersion('1.0.10', '1.0.9'), isTrue);
+    expect(isNewerVersion('1.0.2', '1.0.2'), isFalse);
+    expect(isNewerVersion('1.0.1', '1.1.0'), isFalse);
+  });
+
+  test('rilis dibaca hanya bila installernya dari repo ini', () {
+    Map<String, Object> release(String link) => {
+          'tag_name': 'v1.0.3',
+          'body': 'catatan',
+          'assets': [
+            {
+              'name': 'AvaraPlayer-Setup-1.0.3.exe',
+              'browser_download_url': link,
+              'size': 10,
+              'digest': 'sha256:ABC',
+            },
+          ],
+        };
+    const file = 'v1.0.3/AvaraPlayer-Setup-1.0.3.exe';
+    final ok = parseRelease(release(
+        'https://github.com/PrenD26/Avara-Player/releases/download/$file'));
+    expect(ok?.version, '1.0.3');
+    expect(ok?.sha256Hex, 'abc');
+    expect(parseRelease(release('https://example.com/$file')), isNull);
+    expect(parseRelease({'message': 'Not Found'}), isNull);
   });
 
   test('hanya format yang didukung', () {

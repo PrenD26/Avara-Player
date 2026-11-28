@@ -1,5 +1,14 @@
 # Changelog Avara Player
 
+## Build 1.0.2 (28 November 2026)
+
+Pembaruan dari dalam aplikasi.
+
+### Baru
+- Aplikasi mengecek versi baru saat dibuka dan menampilkan isi perubahannya
+- Tombol "Update" untuk mengunduh dan memasang, lalu aplikasi terbuka lagi
+- Tombol "Cek pembaruan" di jendela Pembaruan
+
 ## Build 1.0.1 (28 November 2026)
 
 Installer Windows.
