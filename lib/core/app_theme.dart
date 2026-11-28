@@ -49,10 +49,18 @@ extension StyleContext on BuildContext {
 
 /// Wadah kontrol: kaca buram pada tema Glass, warna solid pada Classic.
 class Surface extends StatelessWidget {
-  const Surface({super.key, required this.child, this.padding});
+  const Surface({
+    super.key,
+    required this.child,
+    this.padding,
+    this.blur = true,
+  });
 
   final Widget child;
   final EdgeInsetsGeometry? padding;
+
+  /// Blur kaca. Matikan untuk elemen yang sering berubah agar tidak berat.
+  final bool blur;
 
   @override
   Widget build(BuildContext context) {
@@ -71,7 +79,7 @@ class Surface extends StatelessWidget {
       ),
       child: Material(type: MaterialType.transparency, child: child),
     );
-    if (!tokens.isGlass) return box;
+    if (!tokens.isGlass || !blur) return box;
     return ClipRRect(
       borderRadius: radius,
       child: BackdropFilter(

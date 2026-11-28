@@ -46,6 +46,7 @@ class PhotoGallery extends StatelessWidget {
             key: ValueKey(items[i].path),
             photo: items[i],
             extent: large ? metrics.heroHeight : metrics.tile,
+            maxDecodeSize: large ? 1024 : 512,
             onTap: (thumbnail) => onOpen(ordered, start + i, thumbnail),
           );
 

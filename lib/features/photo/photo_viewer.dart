@@ -62,13 +62,14 @@ class _PhotoViewerState extends State<PhotoViewer> {
     );
   }
 
-  /// Menyiapkan foto di sebelahnya agar perpindahan terasa instan.
+  /// Menyiapkan foto berikutnya agar perpindahan maju terasa instan. Hanya
+  /// satu arah: menyiapkan dua foto sekaligus menambah puluhan MB saat foto
+  /// dibuka.
   void _precacheAround(int center) {
+    final next = center + 1;
+    if (next >= widget.photos.length) return;
     final size = _decodeSize(context);
-    for (final i in [center + 1, center - 1]) {
-      if (i < 0 || i >= widget.photos.length) continue;
-      unawaited(precacheImage(_full(i, size), context, onError: (_, __) {}));
-    }
+    unawaited(precacheImage(_full(next, size), context, onError: (_, __) {}));
   }
 
   void _go(int delta) {

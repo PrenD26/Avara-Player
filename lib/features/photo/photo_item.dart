@@ -69,17 +69,27 @@ class PhotoGroup {
   final List<PhotoItem> items;
 }
 
+/// Urutan tetap: tanggal terbaru dulu, lalu path.
+int comparePhotos(PhotoItem a, PhotoItem b) {
+  final byDate = b.modified.compareTo(a.modified);
+  return byDate != 0 ? byDate : a.path.compareTo(b.path);
+}
+
 /// Saring berdasarkan nama file, urutkan terbaru dulu, kelompokkan per bulan.
 /// Tanggal yang sama diurutkan menurut path agar urutannya selalu tetap.
-List<PhotoGroup> groupPhotos(List<PhotoItem> photos, {String query = ''}) {
+/// Bila [sorted] true, [photos] sudah urut menurut [comparePhotos].
+List<PhotoGroup> groupPhotos(
+  Iterable<PhotoItem> photos, {
+  String query = '',
+  bool sorted = false,
+}) {
   final needle = query.trim().toLowerCase();
-  final matches = needle.isEmpty
-      ? List<PhotoItem>.of(photos)
-      : photos.where((p) => p.nameLower.contains(needle)).toList();
-  matches.sort((a, b) {
-    final byDate = b.modified.compareTo(a.modified);
-    return byDate != 0 ? byDate : a.path.compareTo(b.path);
-  });
+  Iterable<PhotoItem> source = photos;
+  if (needle.isNotEmpty) {
+    source = source.where((p) => p.nameLower.contains(needle));
+  }
+  final matches = source.toList();
+  if (!sorted) matches.sort(comparePhotos);
 
   final groups = <PhotoGroup>[];
   int? lastKey;

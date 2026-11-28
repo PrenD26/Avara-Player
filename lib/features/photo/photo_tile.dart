@@ -9,12 +9,20 @@ import 'photo_item.dart';
 /// Dibulatkan ke beberapa tingkat agar mengubah ukuran jendela tidak membuat
 /// semua foto didekode ulang. Ada ruang ekstra 1,5x karena foto tidak persegi
 /// dipotong ke kotak (BoxFit.cover).
-int thumbnailDecodeSize(double extent, double devicePixelRatio) {
-  final wanted = extent * devicePixelRatio * 1.5;
+///
+/// [maxSize] membatasi hasil di layar high-DPI. Tanpa batas, layar 200% bisa
+/// menahan beberapa kali lebih banyak piksel daripada yang terlihat.
+int thumbnailDecodeSize(
+  double extent,
+  double devicePixelRatio, {
+  int maxSize = 512,
+}) {
+  final dpr = devicePixelRatio > 1.5 ? 1.5 : devicePixelRatio;
+  final wanted = extent * dpr * 1.5;
   for (final size in const [256, 384, 512, 768, 1024, 1536]) {
-    if (wanted <= size) return size;
+    if (wanted <= size) return size > maxSize ? maxSize : size;
   }
-  return 1536;
+  return maxSize;
 }
 
 /// Pratinjau kecil sebuah foto. Dipakai galeri dan juga penampil sebagai
@@ -36,12 +44,16 @@ class PhotoTile extends StatefulWidget {
     required this.photo,
     required this.extent,
     required this.onTap,
+    this.maxDecodeSize = 512,
   });
 
   final PhotoItem photo;
 
   /// Sisi kotak dalam piksel logis, untuk menentukan ukuran dekode.
   final double extent;
+
+  /// Batas sisi terpanjang hasil dekode; foto besar di awal bulan memakai 1024.
+  final int maxDecodeSize;
 
   /// Dipanggil dengan pratinjau yang sedang tampil, agar penampil bisa
   /// memakainya sebagai gambar sementara.
@@ -62,6 +74,7 @@ class _PhotoTileState extends State<PhotoTile> {
       thumbnailDecodeSize(
         widget.extent,
         MediaQuery.devicePixelRatioOf(context),
+        maxSize: widget.maxDecodeSize,
       ),
     );
     final highlighted = _hovered || _focused;
@@ -104,6 +117,7 @@ class _PhotoTileState extends State<PhotoTile> {
                 child: Align(
                   alignment: Alignment.bottomLeft,
                   child: Surface(
+                    blur: false,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
                       vertical: 6,

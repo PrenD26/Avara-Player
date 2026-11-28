@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
@@ -28,7 +29,8 @@ class PhotoPage extends StatefulWidget {
 }
 
 class _PhotoPageState extends State<PhotoPage> {
-  List<PhotoItem> _photos = const [];
+  /// Foto yang sedang tampil, selalu urut menurut [comparePhotos].
+  SplayTreeSet<PhotoItem> _sorted = SplayTreeSet(comparePhotos);
   List<PhotoGroup> _groups = const [];
   String _query = '';
   String? _message;
@@ -64,7 +66,7 @@ class _PhotoPageState extends State<PhotoPage> {
 
   /// Dihitung hanya saat foto atau kata kunci berubah, bukan di setiap build.
   void _regroup() {
-    _groups = groupPhotos(_photos, query: _query);
+    _groups = groupPhotos(_sorted, query: _query, sorted: true);
   }
 
   void _onSearch(String value) {
@@ -87,10 +89,17 @@ class _PhotoPageState extends State<PhotoPage> {
   }
 
   Future<void> _pickFolder() async {
-    final folder = await getDirectoryPath(confirmButtonText: 'Pilih folder');
-    if (folder == null || !mounted) return;
-    await widget.settings.setPhotoFolder(folder);
-    if (mounted) await _scan(folder, useIndex: true);
+    try {
+      final folder = await getDirectoryPath(confirmButtonText: 'Pilih folder');
+      if (folder == null || !mounted) return;
+      await widget.settings.setPhotoFolder(folder);
+      if (mounted) await _scan(folder, useIndex: true);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Folder tidak bisa dibuka. Coba lagi.')),
+      );
+    }
   }
 
   /// Memindai [folder]. Dengan [keep], foto yang sedang tampil dipertahankan
@@ -109,7 +118,7 @@ class _PhotoPageState extends State<PhotoPage> {
       _scanning = true;
       _message = null;
       if (!keep) {
-        _photos = const [];
+        _sorted = SplayTreeSet(comparePhotos);
         _regroup();
       }
     });
@@ -118,52 +127,81 @@ class _PhotoPageState extends State<PhotoPage> {
       final saved = await _index.load(folder);
       if (!mounted || id != _scanId) return;
       if (saved != null && saved.isNotEmpty) {
+        final sorted = SplayTreeSet<PhotoItem>(comparePhotos)..addAll(saved);
         setState(() {
-          _photos = saved;
+          _sorted = sorted;
           _regroup();
         });
       }
     }
-    _listen(folder, id);
+    _listen(folder, id, keep: keep);
   }
 
-  void _listen(String folder, int id) {
+  void _listen(String folder, int id, {required bool keep}) {
     final fresh = <PhotoItem>[];
     // Tanpa foto yang sudah tampil, hasil ditampilkan bertahap; bila tidak,
     // daftar lama diganti sekaligus di akhir agar layar tidak berkedip.
-    final progressive = _photos.isEmpty;
+    final hadBefore = _sorted.isNotEmpty;
+    final progressive = !hadBefore;
     final clock = Stopwatch()..start();
 
     _scanSub = scanPhotosStream(folder).listen(
       (batch) {
         if (!mounted || id != _scanId) return;
         fresh.addAll(batch.photos);
+        if (progressive) _sorted.addAll(batch.photos);
         if (batch.done) {
-          _finishScan(folder, fresh, batch.skippedFolders);
+          _finishScan(
+            folder,
+            fresh,
+            batch.skippedFolders,
+            id,
+            progressive: progressive,
+          );
         } else if (progressive &&
             clock.elapsedMilliseconds >= _scanRefreshMillis) {
           clock.reset();
-          setState(() {
-            _photos = List.of(fresh);
-            _regroup();
-          });
+          setState(_regroup);
         }
       },
       onError: (Object error) {
         if (!mounted || id != _scanId) return;
+        final keepOld = keep && hadBefore;
         setState(() {
           _scanning = false;
-          _photos = const [];
-          _regroup();
-          _message = 'Folder tidak bisa dibuka. Pilih folder lain.';
+          if (!keepOld) {
+            _sorted = SplayTreeSet(comparePhotos);
+            _regroup();
+            _message = 'Folder tidak bisa dibuka. Pilih folder lain.';
+          }
         });
+        if (keepOld) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                'Folder tidak bisa dibaca. Daftar lama tetap ditampilkan.',
+              ),
+            ),
+          );
+        }
       },
     );
   }
 
-  void _finishScan(String folder, List<PhotoItem> fresh, int skipped) {
+  void _finishScan(
+    String folder,
+    List<PhotoItem> fresh,
+    int skipped,
+    int id, {
+    required bool progressive,
+  }) {
+    // Saat bertahap, daftar sudah berisi semua hasil. Saat memakai indeks,
+    // daftar lama diganti sekali di akhir agar tidak ada path ganda.
+    final sorted = progressive
+        ? null
+        : (SplayTreeSet<PhotoItem>(comparePhotos)..addAll(fresh));
     setState(() {
-      _photos = fresh;
+      if (sorted != null) _sorted = sorted;
       _regroup();
       _scanning = false;
       if (fresh.isEmpty) {
@@ -172,7 +210,12 @@ class _PhotoPageState extends State<PhotoPage> {
             : 'Belum ada foto di folder ini.';
       }
     });
-    unawaited(_index.save(folder, fresh));
+    // Jangan timpa indeks yang masih berguna dengan hasil kosong.
+    if (fresh.isEmpty && skipped > 0) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || id != _scanId) return;
+      unawaited(_index.save(folder, fresh));
+    });
   }
 
   void _open(List<PhotoItem> ordered, int index, ImageProvider thumbnail) {
@@ -212,7 +255,7 @@ class _PhotoPageState extends State<PhotoPage> {
   }
 
   Widget? _status() {
-    if (_scanning && _photos.isEmpty) {
+    if (_scanning && _sorted.isEmpty) {
       return const Center(child: CircularProgressIndicator());
     }
     if (widget.settings.photoFolder == null) {
@@ -255,7 +298,7 @@ class _PhotoPageState extends State<PhotoPage> {
           onRefresh: folder == null || _scanning
               ? null
               : () => _scan(folder, keep: true),
-          busy: _scanning && _photos.isNotEmpty,
+          busy: _scanning && _sorted.isNotEmpty,
           title: (builder) => ListenableBuilder(
             listenable: _scroll,
             builder: (context, _) {

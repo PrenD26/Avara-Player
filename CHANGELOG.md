@@ -1,5 +1,27 @@
 # Changelog Avara Player
 
+## Build 1.0.5 (28 November 2026)
+
+Menu Foto lebih hemat memori dan tidak mudah tersendat.
+
+### Diubah
+- Foto di galeri dimuat dengan ukuran lebih kecil di layar beresolusi
+  tinggi, jadi pemakaian memori turun
+- Penampil layar penuh hanya menyiapkan foto berikutnya, tidak dua foto
+  sekaligus
+- Daftar foto tidak lagi diurutkan ulang setiap kali pemindaian menambah
+  foto; pencarian juga tidak mengurutkan ulang
+- Batas cache gambar diturunkan agar galeri besar tidak menahan terlalu
+  banyak gambar
+- Label nama file saat kursor di atas foto tidak lagi memakai efek kaca
+  buram
+
+### Diperbaiki
+- Daftar foto lama tetap tampil bila muat ulang gagal membaca folder
+- Memilih folder yang gagal tidak lagi membuat aplikasi diam tanpa pesan
+- Indeks foto tidak ditimpa hasil kosong saat sebagian folder tidak terbaca
+- Penyimpanan indeks tidak lagi menahan tampilan saat pemindaian selesai
+
 ## Build 1.0.4 (28 November 2026)
 
 Menu Foto lebih cepat dan ringan.

@@ -22,6 +22,10 @@ sebagai satu-satunya catatan bersama.
 | Musik | `lib/features/music/` | belum ada |
 | Bersama | `lib/core/`, `lib/main.dart`, `pubspec.yaml` | siapa pun, wajib dicatat |
 
+Catatan 2026-11-28: **opencode** mengerjakan Build 1.0.5 (performa dan
+memori menu Foto) atas izin Frend. Kepemilikan folder Foto tetap Claude
+Rendddd; perubahan dicatat di **Titipan** dan **Catatan perubahan**.
+
 ## Aturan kerja
 0. Pakai nama unik di file ini. "Claude Rendddd" adalah agen pemegang Foto;
    agen lain, termasuk Claude dari akun lain, wajib memakai nama berbeda.
@@ -36,7 +40,7 @@ sebagai satu-satunya catatan bersama.
 7. Gagal membaca file/foto tidak boleh membuat aplikasi mati.
 
 ## Versi dan changelog (wajib untuk semua AI)
-- Versi sekarang: **1.0.4**. Update berikutnya 1.0.5, 1.0.6, dan seterusnya.
+- Versi sekarang: **1.0.5**. Update berikutnya 1.0.6, 1.0.7, dan seterusnya.
 - Satu paket update yang diserahkan ke Frend = satu versi. Versi yang sudah
   diserahkan tidak diubah lagi; perbaikan pun masuk versi baru.
 - Setiap versi baru, ubah bersamaan:
@@ -72,6 +76,11 @@ sebagai satu-satunya catatan bersama.
   bandingkan waktu muat 1.0.3 dan 1.0.4 pada koleksi besar, buka-tutup
   penampil, mengetik di pencarian, ganti folder, dan muat ulang, di tema
   Classic dan Glass.
+- 2026-11-28, opencode: 1.0.5 **belum dikompilasi atau dijalankan** (tidak ada
+  Flutter di lingkungan penulis). Perubahan belum diukur. Perlu dicek Frend:
+  `flutter analyze`, `flutter test`, lalu bandingkan RAM dan waktu muat 1.0.4
+  vs 1.0.5 pada koleksi besar, scaling Windows 100% dan 200%, tema Classic
+  dan Glass, serta buka-tutup penampil.
 
 ## Sudah terlaksana
 - [x] Kerangka aplikasi, pindah menu, tema Classic/Glass tersimpan
@@ -88,6 +97,9 @@ sebagai satu-satunya catatan bersama.
       di perangkat, pencarian dengan jeda, ukuran dekode mengikuti kotak,
       penampil hemat memori dengan pratinjau sementara dan foto sebelah
       disiapkan lebih dulu (1.0.4)
+- [x] Foto: batas ukuran thumbnail, hanya foto berikutnya yang disiapkan,
+      daftar terurut tanpa sort ulang, cache gambar lebih kecil, dan indeks
+      yang tidak menimpa hasil baik (1.0.5)
 
 ## Sedang dikerjakan
 - (kosong)
@@ -139,6 +151,18 @@ Nanti:
   `PhotoViewer` punya `placeholder`; ada file baru `photo_index.dart`. Bila
   menambah fitur yang menyaring atau mengurutkan foto, lakukan di
   `groupPhotos` atau `_regroup()`, bukan di `build`.
+- 2026-11-28, opencode untuk Claude Rendddd: 1.0.5 juga mengubah
+  `lib/features/photo/` atas izin Frend. Tarik 1.0.5 sebelum mengubah menu
+  Foto. Yang berubah: `photo_item.dart` menambah `comparePhotos` dan
+  `groupPhotos` kini menerima `Iterable` serta punya parameter `sorted`;
+  `photo_page.dart` tidak lagi memakai `_photos`, melainkan
+  `SplayTreeSet<PhotoItem> _sorted` yang selalu urut, dan penyimpanan indeks
+  ditunda satu frame; `photo_tile.dart` menambah parameter `maxDecodeSize`
+  (bawaan 512) pada `PhotoTile` dan `maxSize` pada `thumbnailDecodeSize`;
+  `photo_gallery.dart` memakai 1024 untuk foto besar dan 512 untuk kotak;
+  `photo_viewer.dart` hanya menyiapkan foto berikutnya, bukan dua arah.
+  `Surface` di `lib/core/app_theme.dart` kini punya `blur: false` untuk label
+  hover. Filter atau urutan foto tetap dilakukan di `groupPhotos`/`_regroup()`.
 
 ## Catatan perubahan
 - 2026-11-28, Claude Rendddd: kerangka awal, tema, menu Foto, tes, workflow, dokumen.
@@ -155,3 +179,8 @@ Nanti:
   `appVersion` di `lib/core/changelog_dialog.dart`. Tes baru di
   `test/widget_test.dart`. Indeks foto disimpan di `%LOCALAPPDATA%\AvaraPlayer`
   (belum diuji).
+- 2026-11-28, opencode: Build 1.0.5, hemat memori dan antisedat menu Foto
+  atas izin Frend. Folder Foto: `photo_item`, `photo_page`, `photo_tile`,
+  `photo_gallery`, `photo_viewer`. Area bersama: `pubspec.yaml`,
+  `appVersion`, `main.dart` (batas `ImageCache`), dan `Surface` di
+  `app_theme.dart` (parameter `blur`). Tes baru di `test/widget_test.dart`.

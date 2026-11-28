@@ -115,6 +115,27 @@ void main() {
     expect(groups.single.items.map((p) => p.name), ['a.jpg', 'b.jpg']);
   });
 
+  test('urutan foto: terbaru dulu, path sebagai penentu', () {
+    final day = DateTime(2026, 11, 2);
+    expect(comparePhotos(photo('a.jpg', day), photo('b.jpg', day)), lessThan(0));
+    expect(
+      comparePhotos(
+        photo('a.jpg', day),
+        photo('a.jpg', day.add(const Duration(days: 1))),
+      ),
+      greaterThan(0),
+    );
+  });
+
+  test('daftar yang sudah terurut tidak diurutkan ulang', () {
+    final day = DateTime(2026, 11, 2);
+    final groups = groupPhotos(
+      [photo('b.jpg', day), photo('a.jpg', day)],
+      sorted: true,
+    );
+    expect(groups.single.items.map((p) => p.name), ['b.jpg', 'a.jpg']);
+  });
+
   test('daftar foto bisa dikodekan datar lalu dibaca kembali', () {
     final photos = [
       PhotoItem(
@@ -177,11 +198,13 @@ void main() {
     expect(await index.load('C:\\foto'), isNull);
   });
 
-  test('ukuran dekode dibulatkan ke tingkat tetap', () {
+  test('ukuran dekode dibulatkan dan dibatasi', () {
     expect(thumbnailDecodeSize(100, 1), 256);
     expect(thumbnailDecodeSize(180, 1), 384);
-    expect(thumbnailDecodeSize(180, 2), 768);
-    expect(thumbnailDecodeSize(362, 1.25), 768);
-    expect(thumbnailDecodeSize(5000, 2), 1536);
+    expect(thumbnailDecodeSize(180, 2), 512);
+    expect(thumbnailDecodeSize(362, 1.25), 512);
+    expect(thumbnailDecodeSize(5000, 2), 512);
+    expect(thumbnailDecodeSize(5000, 2, maxSize: 1024), 1024);
+    expect(thumbnailDecodeSize(180, 2, maxSize: 1024), 512);
   });
 }
