@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:async';
 
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
@@ -8,6 +8,7 @@ import '../../core/settings.dart';
 import 'gallery_layout.dart';
 import 'photo_gallery.dart';
 import 'photo_header.dart';
+import 'photo_index.dart';
 import 'photo_item.dart';
 import 'photo_scanner.dart';
 import 'photo_viewer.dart';
@@ -28,18 +29,30 @@ class PhotoPage extends StatefulWidget {
 
 class _PhotoPageState extends State<PhotoPage> {
   List<PhotoItem> _photos = const [];
+  List<PhotoGroup> _groups = const [];
   String _query = '';
   String? _message;
-  bool _loading = false;
+  bool _scanning = false;
   int _scanId = 0;
+  StreamSubscription<ScanBatch>? _scanSub;
+  Timer? _searchTimer;
+  final _index = PhotoIndex.standard();
   final _search = TextEditingController();
   final _scroll = ScrollController();
 
   /// Tinggi header melayang pada tema Glass.
   static const _glassHeaderSpace = 112.0;
 
+  /// Jeda setelah berhenti mengetik sebelum pencarian dijalankan.
+  static const _searchDelay = Duration(milliseconds: 200);
+
+  /// Jarak minimum antar pembaruan layar selagi pemindaian berjalan.
+  static const _scanRefreshMillis = 400;
+
   @override
   void dispose() {
+    unawaited(_scanSub?.cancel());
+    _searchTimer?.cancel();
     _search.dispose();
     _scroll.dispose();
     super.dispose();
@@ -49,61 +62,127 @@ class _PhotoPageState extends State<PhotoPage> {
     if (_scroll.hasClients) _scroll.jumpTo(0);
   }
 
+  /// Dihitung hanya saat foto atau kata kunci berubah, bukan di setiap build.
+  void _regroup() {
+    _groups = groupPhotos(_photos, query: _query);
+  }
+
   void _onSearch(String value) {
-    _toTop();
-    setState(() => _query = value);
+    _searchTimer?.cancel();
+    _searchTimer = Timer(_searchDelay, () {
+      if (!mounted) return;
+      _toTop();
+      setState(() {
+        _query = value;
+        _regroup();
+      });
+    });
   }
 
   @override
   void initState() {
     super.initState();
     final folder = widget.settings.photoFolder;
-    if (folder != null) _scan(folder);
+    if (folder != null) _scan(folder, useIndex: true);
   }
 
   Future<void> _pickFolder() async {
     final folder = await getDirectoryPath(confirmButtonText: 'Pilih folder');
     if (folder == null || !mounted) return;
     await widget.settings.setPhotoFolder(folder);
-    if (mounted) await _scan(folder);
+    if (mounted) await _scan(folder, useIndex: true);
   }
 
-  Future<void> _scan(String folder) async {
+  /// Memindai [folder]. Dengan [keep], foto yang sedang tampil dipertahankan
+  /// sampai pemindaian selesai (untuk muat ulang). Dengan [useIndex], daftar
+  /// tersimpan dari pemindaian sebelumnya ditampilkan lebih dulu.
+  Future<void> _scan(
+    String folder, {
+    bool keep = false,
+    bool useIndex = false,
+  }) async {
     final id = ++_scanId;
-    _toTop();
+    unawaited(_scanSub?.cancel());
+    _scanSub = null;
+    if (!keep) _toTop();
     setState(() {
-      _loading = true;
+      _scanning = true;
       _message = null;
-      _photos = const [];
+      if (!keep) {
+        _photos = const [];
+        _regroup();
+      }
     });
-    try {
-      final result = await scanPhotos(
-        folder,
-        isCancelled: () => !mounted || id != _scanId,
-      );
+
+    if (useIndex) {
+      final saved = await _index.load(folder);
       if (!mounted || id != _scanId) return;
-      setState(() {
-        _photos = result.photos;
-        _loading = false;
-        if (result.photos.isEmpty) {
-          _message = result.skippedFolders > 0
-              ? 'Tidak ada foto yang bisa dibaca. Cek izin folder.'
-              : 'Belum ada foto di folder ini.';
-        }
-      });
-    } on FileSystemException {
-      if (!mounted || id != _scanId) return;
-      setState(() {
-        _loading = false;
-        _message = 'Folder tidak bisa dibuka. Pilih folder lain.';
-      });
+      if (saved != null && saved.isNotEmpty) {
+        setState(() {
+          _photos = saved;
+          _regroup();
+        });
+      }
     }
+    _listen(folder, id);
   }
 
-  void _open(List<PhotoItem> ordered, int index) {
+  void _listen(String folder, int id) {
+    final fresh = <PhotoItem>[];
+    // Tanpa foto yang sudah tampil, hasil ditampilkan bertahap; bila tidak,
+    // daftar lama diganti sekaligus di akhir agar layar tidak berkedip.
+    final progressive = _photos.isEmpty;
+    final clock = Stopwatch()..start();
+
+    _scanSub = scanPhotosStream(folder).listen(
+      (batch) {
+        if (!mounted || id != _scanId) return;
+        fresh.addAll(batch.photos);
+        if (batch.done) {
+          _finishScan(folder, fresh, batch.skippedFolders);
+        } else if (progressive &&
+            clock.elapsedMilliseconds >= _scanRefreshMillis) {
+          clock.reset();
+          setState(() {
+            _photos = List.of(fresh);
+            _regroup();
+          });
+        }
+      },
+      onError: (Object error) {
+        if (!mounted || id != _scanId) return;
+        setState(() {
+          _scanning = false;
+          _photos = const [];
+          _regroup();
+          _message = 'Folder tidak bisa dibuka. Pilih folder lain.';
+        });
+      },
+    );
+  }
+
+  void _finishScan(String folder, List<PhotoItem> fresh, int skipped) {
+    setState(() {
+      _photos = fresh;
+      _regroup();
+      _scanning = false;
+      if (fresh.isEmpty) {
+        _message = skipped > 0
+            ? 'Tidak ada foto yang bisa dibaca. Cek izin folder.'
+            : 'Belum ada foto di folder ini.';
+      }
+    });
+    unawaited(_index.save(folder, fresh));
+  }
+
+  void _open(List<PhotoItem> ordered, int index, ImageProvider thumbnail) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => PhotoViewer(photos: ordered, initialIndex: index),
+        builder: (_) => PhotoViewer(
+          photos: ordered,
+          initialIndex: index,
+          placeholder: thumbnail,
+        ),
       ),
     );
   }
@@ -132,8 +211,10 @@ class _PhotoPageState extends State<PhotoPage> {
     );
   }
 
-  Widget? _status(List<PhotoGroup> groups) {
-    if (_loading) return const Center(child: CircularProgressIndicator());
+  Widget? _status() {
+    if (_scanning && _photos.isEmpty) {
+      return const Center(child: CircularProgressIndicator());
+    }
     if (widget.settings.photoFolder == null) {
       return _emptyState(
         'Pilih folder untuk melihat fotomu.',
@@ -142,7 +223,7 @@ class _PhotoPageState extends State<PhotoPage> {
     }
     final message = _message;
     if (message != null) return _emptyState(message, offerPicker: true);
-    if (groups.isEmpty) return _emptyState('Tidak ada foto yang cocok.');
+    if (_groups.isEmpty) return _emptyState('Tidak ada foto yang cocok.');
     return null;
   }
 
@@ -151,7 +232,7 @@ class _PhotoPageState extends State<PhotoPage> {
     final tokens = context.tokens;
     final glass = tokens.isGlass;
     final folder = widget.settings.photoFolder;
-    final groups = groupPhotos(_photos, query: _query);
+    final groups = _groups;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -165,13 +246,16 @@ class _PhotoPageState extends State<PhotoPage> {
           metrics,
           top,
         );
-        final status = _status(groups);
+        final status = _status();
 
         final header = PhotoHeader(
           search: _search,
           onSearch: _onSearch,
           onPickFolder: _pickFolder,
-          onRefresh: folder == null || _loading ? null : () => _scan(folder),
+          onRefresh: folder == null || _scanning
+              ? null
+              : () => _scan(folder, keep: true),
+          busy: _scanning && _photos.isNotEmpty,
           title: (builder) => ListenableBuilder(
             listenable: _scroll,
             builder: (context, _) {

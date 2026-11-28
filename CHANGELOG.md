@@ -1,5 +1,25 @@
 # Changelog Avara Player
 
+## Build 1.0.4 (28 November 2026)
+
+Menu Foto lebih cepat dan ringan.
+
+### Baru
+- Daftar foto tersimpan, sehingga galeri langsung tampil saat aplikasi dibuka berikutnya
+- Foto muncul bertahap selagi folder dipindai, dengan penanda kecil di bar atas
+- Saat foto dibuka layar penuh, pratinjau kecilnya tampil seketika
+
+### Diubah
+- Folder dipindai di latar belakang, jadi aplikasi tidak tersendat
+- Muat ulang tidak lagi mengosongkan galeri; daftar lama tetap terlihat sampai selesai
+- Pencarian menunggu sebentar setelah berhenti mengetik, jadi lebih mulus
+- Foto di galeri dimuat dengan ukuran sesuai kotaknya, lebih hemat memori
+- Foto layar penuh dimuat sesuai ukuran layar, dan foto di sebelahnya disiapkan lebih dulu agar perpindahan cepat
+- Foto beresolusi sangat tinggi saat diperbesar paling dekat bisa tidak setajam aslinya
+
+### Diperbaiki
+- Foto dengan tanggal ubah yang sama kini selalu muncul dalam urutan yang tetap
+
 ## Build 1.0.3 (28 November 2026)
 
 Penyegaran tampilan menu Foto.

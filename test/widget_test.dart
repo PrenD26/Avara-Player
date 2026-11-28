@@ -4,8 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:avara_player/core/changelog_dialog.dart';
 import 'package:avara_player/core/update_service.dart';
 import 'package:avara_player/features/photo/gallery_layout.dart';
+import 'package:avara_player/features/photo/photo_index.dart';
 import 'package:avara_player/features/photo/photo_item.dart';
 import 'package:avara_player/features/photo/photo_scanner.dart';
+import 'package:avara_player/features/photo/photo_tile.dart';
 
 void main() {
   PhotoItem photo(String name, DateTime date) =>
@@ -95,5 +97,91 @@ void main() {
     }
     final result = await scanPhotos(root.path);
     expect(result.photos.map((p) => p.name).toSet(), {'a.jpg', 'b.png'});
+  });
+
+  test('nama file dibaca dari path Windows maupun Unix', () {
+    final win = PhotoItem(
+      path: 'C:\\foto\\Liburan\\Pantai.JPG',
+      modified: DateTime(2026),
+    );
+    expect(win.name, 'Pantai.JPG');
+    expect(win.nameLower, 'pantai.jpg');
+    expect(PhotoItem(path: '/a/b.png', modified: DateTime(2026)).name, 'b.png');
+  });
+
+  test('tanggal yang sama diurutkan menurut path', () {
+    final day = DateTime(2026, 11, 2);
+    final groups = groupPhotos([photo('b.jpg', day), photo('a.jpg', day)]);
+    expect(groups.single.items.map((p) => p.name), ['a.jpg', 'b.jpg']);
+  });
+
+  test('daftar foto bisa dikodekan datar lalu dibaca kembali', () {
+    final photos = [
+      PhotoItem(
+        path: 'C:\\foto\\a.jpg',
+        modified: DateTime(2026, 11, 2),
+        size: 5,
+      ),
+      PhotoItem(
+        path: 'C:\\foto\\b.png',
+        modified: DateTime(2025, 9, 1),
+        size: 7,
+      ),
+    ];
+    final back = decodePhotos(encodePhotos(photos));
+    expect(back.map((p) => p.path), photos.map((p) => p.path));
+    expect(back.map((p) => p.modified), photos.map((p) => p.modified));
+    expect(back.map((p) => p.size), [5, 7]);
+  });
+
+  test('pemindaian mengirim hasil bertahap lalu selesai', () async {
+    final root = await Directory.systemTemp.createTemp('foto_');
+    addTearDown(() => root.delete(recursive: true));
+    for (var i = 0; i < 650; i++) {
+      File('${root.path}${Platform.pathSeparator}f$i.jpg').createSync();
+    }
+    final batches = await scanPhotosStream(root.path).toList();
+    expect(batches.last.done, isTrue);
+    expect(batches.length, greaterThan(2));
+    expect(batches.fold<int>(0, (sum, b) => sum + b.photos.length), 650);
+  });
+
+  test('folder yang tidak ada menghasilkan FileSystemException', () async {
+    final missing = '${Directory.systemTemp.path}${Platform.pathSeparator}'
+        'tidak_ada_${DateTime.now().microsecondsSinceEpoch}';
+    await expectLater(
+      scanPhotos(missing),
+      throwsA(isA<FileSystemException>()),
+    );
+  });
+
+  test('indeks foto disimpan, dibaca kembali, dan kebal file rusak', () async {
+    final dir = await Directory.systemTemp.createTemp('indeks_');
+    addTearDown(() => dir.delete(recursive: true));
+    final index = PhotoIndex(dir);
+    final photos = [
+      photo('a.jpg', DateTime(2026, 11, 2)),
+      photo('b.png', DateTime(2025, 9, 1)),
+    ];
+    expect(await index.load('C:\\foto'), isNull);
+
+    await index.save('C:\\foto', photos);
+    final loaded = await index.load('C:\\foto');
+    expect(loaded?.map((p) => p.path), photos.map((p) => p.path));
+    expect(loaded?.first.modified, photos.first.modified);
+    expect(await index.load('C:\\folder_lain'), isNull);
+
+    for (final file in dir.listSync().whereType<File>()) {
+      file.writeAsStringSync('bukan json');
+    }
+    expect(await index.load('C:\\foto'), isNull);
+  });
+
+  test('ukuran dekode dibulatkan ke tingkat tetap', () {
+    expect(thumbnailDecodeSize(100, 1), 256);
+    expect(thumbnailDecodeSize(180, 1), 384);
+    expect(thumbnailDecodeSize(180, 2), 768);
+    expect(thumbnailDecodeSize(362, 1.25), 768);
+    expect(thumbnailDecodeSize(5000, 2), 1536);
   });
 }

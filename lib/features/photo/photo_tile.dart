@@ -5,18 +5,47 @@ import 'package:flutter/material.dart';
 import '../../core/app_theme.dart';
 import 'photo_item.dart';
 
+/// Sisi terpanjang hasil dekode untuk kotak berukuran [extent] (piksel logis).
+/// Dibulatkan ke beberapa tingkat agar mengubah ukuran jendela tidak membuat
+/// semua foto didekode ulang. Ada ruang ekstra 1,5x karena foto tidak persegi
+/// dipotong ke kotak (BoxFit.cover).
+int thumbnailDecodeSize(double extent, double devicePixelRatio) {
+  final wanted = extent * devicePixelRatio * 1.5;
+  for (final size in const [256, 384, 512, 768, 1024, 1536]) {
+    if (wanted <= size) return size;
+  }
+  return 1536;
+}
+
+/// Pratinjau kecil sebuah foto. Dipakai galeri dan juga penampil sebagai
+/// gambar sementara, jadi harus selalu dibuat dengan cara yang sama agar
+/// cache gambarnya dipakai bersama.
+ImageProvider thumbnailProvider(String path, int decodeSize) {
+  return ResizeImage(
+    FileImage(File(path)),
+    width: decodeSize,
+    height: decodeSize,
+    policy: ResizeImagePolicy.fit,
+  );
+}
+
 /// Satu foto di galeri. Nama file muncul saat kursor di atasnya.
 class PhotoTile extends StatefulWidget {
   const PhotoTile({
     super.key,
     required this.photo,
+    required this.extent,
     required this.onTap,
-    this.large = false,
   });
 
   final PhotoItem photo;
-  final VoidCallback onTap;
-  final bool large;
+
+  /// Sisi kotak dalam piksel logis, untuk menentukan ukuran dekode.
+  final double extent;
+
+  /// Dipanggil dengan pratinjau yang sedang tampil, agar penampil bisa
+  /// memakainya sebagai gambar sementara.
+  final void Function(ImageProvider thumbnail) onTap;
 
   @override
   State<PhotoTile> createState() => _PhotoTileState();
@@ -28,7 +57,13 @@ class _PhotoTileState extends State<PhotoTile> {
 
   @override
   Widget build(BuildContext context) {
-    final decodeSize = widget.large ? 880 : 440;
+    final thumbnail = thumbnailProvider(
+      widget.photo.path,
+      thumbnailDecodeSize(
+        widget.extent,
+        MediaQuery.devicePixelRatioOf(context),
+      ),
+    );
     final highlighted = _hovered || _focused;
     return ClipRRect(
       borderRadius: BorderRadius.circular(context.tokens.tileRadius),
@@ -45,12 +80,7 @@ class _PhotoTileState extends State<PhotoTile> {
               curve: Curves.easeOut,
               child: Image(
                 // Didekode kecil agar hemat memori.
-                image: ResizeImage(
-                  FileImage(File(widget.photo.path)),
-                  width: decodeSize,
-                  height: decodeSize,
-                  policy: ResizeImagePolicy.fit,
-                ),
+                image: thumbnail,
                 fit: BoxFit.cover,
                 gaplessPlayback: true,
                 frameBuilder: (context, child, frame, immediate) {
@@ -90,7 +120,7 @@ class _PhotoTileState extends State<PhotoTile> {
             Material(
               type: MaterialType.transparency,
               child: InkWell(
-                onTap: widget.onTap,
+                onTap: () => widget.onTap(thumbnail),
                 onHover: (value) => setState(() => _hovered = value),
                 onFocusChange: (value) => setState(() => _focused = value),
               ),

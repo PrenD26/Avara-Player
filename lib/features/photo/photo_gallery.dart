@@ -22,7 +22,11 @@ class PhotoGallery extends StatelessWidget {
   final ScrollController controller;
   final double topInset;
   final double bottomInset;
-  final void Function(List<PhotoItem> ordered, int index) onOpen;
+  final void Function(
+    List<PhotoItem> ordered,
+    int index,
+    ImageProvider thumbnail,
+  ) onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -41,8 +45,8 @@ class PhotoGallery extends StatelessWidget {
       Widget tile(int i, {bool large = false}) => PhotoTile(
             key: ValueKey(items[i].path),
             photo: items[i],
-            large: large,
-            onTap: () => onOpen(ordered, start + i),
+            extent: large ? metrics.heroHeight : metrics.tile,
+            onTap: (thumbnail) => onOpen(ordered, start + i, thumbnail),
           );
 
       if (g > 0) {

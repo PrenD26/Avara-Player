@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -12,10 +14,14 @@ class PhotoViewer extends StatefulWidget {
     super.key,
     required this.photos,
     required this.initialIndex,
+    this.placeholder,
   });
 
   final List<PhotoItem> photos;
   final int initialIndex;
+
+  /// Pratinjau foto awal dari galeri, ditampilkan selagi foto penuh dimuat.
+  final ImageProvider? placeholder;
 
   @override
   State<PhotoViewer> createState() => _PhotoViewerState();
@@ -25,6 +31,45 @@ class _PhotoViewerState extends State<PhotoViewer> {
   late final PageController _pages =
       PageController(initialPage: widget.initialIndex);
   late int _index = widget.initialIndex;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _precacheAround(_index);
+    });
+  }
+
+  /// Sisi terpanjang hasil dekode: sekitar 1,5x layar, dibulatkan ke beberapa
+  /// tingkat. Foto 24 MP tidak lagi didekode penuh (sekitar 96 MB) dan
+  /// mengubah ukuran jendela tidak membuat foto didekode ulang terus-menerus.
+  int _decodeSize(BuildContext context) {
+    final screen = MediaQuery.sizeOf(context);
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final wanted = (max(screen.width, screen.height) * dpr * 1.5).round();
+    for (final size in const [1280, 1792, 2304, 3072]) {
+      if (wanted <= size) return size;
+    }
+    return 3072;
+  }
+
+  ImageProvider _full(int i, int size) {
+    return ResizeImage(
+      FileImage(File(widget.photos[i].path)),
+      width: size,
+      height: size,
+      policy: ResizeImagePolicy.fit,
+    );
+  }
+
+  /// Menyiapkan foto di sebelahnya agar perpindahan terasa instan.
+  void _precacheAround(int center) {
+    final size = _decodeSize(context);
+    for (final i in [center + 1, center - 1]) {
+      if (i < 0 || i >= widget.photos.length) continue;
+      unawaited(precacheImage(_full(i, size), context, onError: (_, __) {}));
+    }
+  }
 
   void _go(int delta) {
     final target = _index + delta;
@@ -40,6 +85,7 @@ class _PhotoViewerState extends State<PhotoViewer> {
 
   @override
   Widget build(BuildContext context) {
+    final decodeSize = _decodeSize(context);
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.arrowLeft): () => _go(-1),
@@ -56,14 +102,38 @@ class _PhotoViewerState extends State<PhotoViewer> {
               PageView.builder(
                 controller: _pages,
                 itemCount: widget.photos.length,
-                onPageChanged: (i) => setState(() => _index = i),
+                onPageChanged: (i) {
+                  setState(() => _index = i);
+                  _precacheAround(i);
+                },
                 itemBuilder: (context, i) => InteractiveViewer(
                   maxScale: 6,
-                  child: Image.file(
-                    File(widget.photos[i].path),
+                  child: Image(
+                    image: _full(i, decodeSize),
                     fit: BoxFit.contain,
                     width: double.infinity,
                     height: double.infinity,
+                    frameBuilder: (context, child, frame, immediate) {
+                      if (frame != null || immediate) return child;
+                      final placeholder =
+                          i == widget.initialIndex ? widget.placeholder : null;
+                      if (placeholder == null) {
+                        return const Center(
+                          child: SizedBox(
+                            width: 28,
+                            height: 28,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                        );
+                      }
+                      return Image(
+                        image: placeholder,
+                        fit: BoxFit.contain,
+                        width: double.infinity,
+                        height: double.infinity,
+                        gaplessPlayback: true,
+                      );
+                    },
                     errorBuilder: (_, __, ___) => const Center(
                       child: Text('Foto ini tidak bisa dibuka.'),
                     ),

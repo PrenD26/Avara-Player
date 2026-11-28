@@ -11,6 +11,7 @@ class PhotoHeader extends StatefulWidget {
     required this.onSearch,
     required this.onPickFolder,
     required this.onRefresh,
+    this.busy = false,
   });
 
   /// Membungkus judul ("November 2026" atau "Foto") agar ikut posisi gulir.
@@ -19,6 +20,9 @@ class PhotoHeader extends StatefulWidget {
   final ValueChanged<String> onSearch;
   final VoidCallback onPickFolder;
   final VoidCallback? onRefresh;
+
+  /// Menampilkan penanda kecil selagi folder dipindai di belakang.
+  final bool busy;
 
   @override
   State<PhotoHeader> createState() => _PhotoHeaderState();
@@ -124,6 +128,23 @@ class _PhotoHeaderState extends State<PhotoHeader> {
             }),
           ),
           const SizedBox(width: 12),
+          if (widget.busy) ...[
+            const Tooltip(
+              message: 'Memindai folder',
+              child: SizedBox(
+                width: 46,
+                height: 46,
+                child: Center(
+                  child: SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 4),
+          ],
           if (!glass) ...[
             SizedBox(width: 220, child: _searchField()),
             const SizedBox(width: 8),
