@@ -1,0 +1,217 @@
+diff --git a/.github/workflows/windows.yml b/.github/workflows/windows.yml
+index bed280e..7bd63c8 100644
+--- a/.github/workflows/windows.yml
++++ b/.github/workflows/windows.yml
+@@ -5,6 +5,9 @@ on:
+   pull_request:
+   workflow_dispatch:
+ 
++permissions:
++  contents: write
++
+ jobs:
+   build:
+     runs-on: windows-latest
+@@ -25,7 +28,38 @@ jobs:
+       - run: flutter analyze --no-fatal-infos
+       - run: flutter test
+       - run: flutter build windows --release
++      - name: Sertakan runtime Visual C++
++        shell: pwsh
++        run: |
++          $out = "build/windows/x64/runner/Release"
++          foreach ($dll in "msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll") {
++            Copy-Item "$env:SystemRoot\System32\$dll" $out -Force
++          }
++      - name: Buat installer
++        shell: pwsh
++        run: |
++          choco install innosetup --no-progress -y
++          $iscc = Get-ChildItem "${env:ProgramFiles(x86)}\Inno Setup*\ISCC.exe", "$env:ProgramFiles\Inno Setup*\ISCC.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
++          if (-not $iscc) { throw "ISCC.exe tidak ditemukan" }
++          $version = (Select-String -Path pubspec.yaml -Pattern '^version:\s*([0-9.]+)').Matches[0].Groups[1].Value
++          "APP_VERSION=$version" | Out-File $env:GITHUB_ENV -Append
++          & $iscc.FullName "/DAppVersion=$version" installer\avara_player.iss
++          if ($LASTEXITCODE -ne 0) { throw "Installer gagal dibuat" }
+       - uses: actions/upload-artifact@v4
+         with:
+-          name: AvaraPlayer-windows
+-          path: build/windows/x64/runner/Release/
++          name: AvaraPlayer-Setup
++          path: dist/*.exe
++      - name: Terbitkan GitHub Release
++        if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
++        shell: bash
++        env:
++          GH_TOKEN: ${{ github.token }}
++        run: |
++          tag="v$APP_VERSION"
++          if gh release view "$tag" >/dev/null 2>&1; then
++            echo "Release $tag sudah ada; naikkan versi untuk menerbitkan yang baru."
++            exit 0
++          fi
++          awk '/^## Build /{n++} n==1' CHANGELOG.md > notes.md
++          gh release create "$tag" "dist/AvaraPlayer-Setup-$APP_VERSION.exe" \
++            --title "Avara Player $APP_VERSION" --notes-file notes.md --target "$GITHUB_SHA"
+diff --git a/.gitignore b/.gitignore
+index 0e62446..1633e4f 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -4,3 +4,4 @@ build/
+ .flutter-plugins-dependencies
+ *.iml
+ .idea/
++dist/
+diff --git a/AGENTS.md b/AGENTS.md
+index d2dc38b..b4e9911 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -34,7 +34,7 @@ sebagai satu-satunya catatan bersama.
+ 7. Gagal membaca file/foto tidak boleh membuat aplikasi mati.
+ 
+ ## Versi dan changelog (wajib untuk semua AI)
+-- Versi sekarang: **1.0.0**. Update berikutnya 1.0.1, 1.0.2, dan seterusnya.
++- Versi sekarang: **1.0.1**. Update berikutnya 1.0.2, 1.0.3, dan seterusnya.
+ - Satu paket update yang diserahkan ke Frend = satu versi. Versi yang sudah
+   diserahkan tidak diubah lagi; perbaikan pun masuk versi baru.
+ - Setiap versi baru, ubah bersamaan:
+@@ -47,6 +47,12 @@ sebagai satu-satunya catatan bersama.
+   dikerjakan, dan sebutkan bila belum diuji.
+ - Ambil nomor versi dari file terbaru agar dua AI tidak memakai nomor sama.
+ 
++## Cara menyerahkan update
++- Serahkan sebagai file patch `X.Y.Z.patch` (`git diff`) terhadap kode
++  terbaru, bukan zip penuh. Pastikan lolos `git apply --check`.
++- Push ke cabang utama menjalankan build; versi baru otomatis jadi Release.
++- `AppId` di `installer/avara_player.iss` tidak boleh diubah.
++
+ ## Status uji
+ - 2026-11-28: kode awal **belum pernah dikompilasi, dites, atau dijalankan**
+   (Flutter tidak tersedia saat ditulis). Langkah pertama: jalankan workflow
+@@ -60,6 +66,8 @@ sebagai satu-satunya catatan bersama.
+ - [x] Foto: JPG, JPEG, PNG, GIF, WEBP, BMP
+ - [x] Tes dasar dan build Windows otomatis
+ 
++- [x] Installer Inno Setup dan GitHub Release otomatis (1.0.1)
++
+ ## Sedang dikerjakan
+ - (kosong)
+ 
+@@ -79,7 +87,7 @@ Menu lain:
+ - [ ] Musik dan mini player di bar navigasi
+ 
+ Nanti:
+-- [ ] Installer `.exe`
++- [ ] Cek versi baru dari dalam aplikasi (auto update), rencana 1.0.2
+ - [ ] Google Foto: impor lewat Picker API dan backup. API resmi tidak
+       mengizinkan membaca seluruh perpustakaan (sejak 31 Maret 2025)
+ - [ ] Android (perlu izin media dan pemilih folder yang berbeda)
+@@ -101,3 +109,4 @@ Nanti:
+ - 2026-11-28, Claude: ganti nama jadi Avara Player, logo dengan ikon play,
+   ikon Windows di workflow, logo di bar navigasi (belum diuji).
+ - 2026-11-28, Claude: Build 1.0.0, CHANGELOG.md, tampilan changelog di aplikasi.
++- 2026-11-28, Claude: Build 1.0.1, installer, Release otomatis, aturan patch.
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 2d4788f..0bbe4bd 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -1,5 +1,15 @@
+ # Changelog Avara Player
+ 
++## Build 1.0.1 (28 November 2026)
++
++Installer Windows. Belum diuji.
++
++### Baru
++- Installer `AvaraPlayer-Setup` yang menimpa versi lama, dengan pintasan di
++  Start Menu dan pilihan ikon desktop (Claude)
++- Installer terbit otomatis di GitHub Releases untuk setiap versi baru (Claude)
++- Runtime Visual C++ disertakan bersama aplikasi (Claude)
++
+ ## Build 1.0.0 (28 November 2026)
+ 
+ Rilis awal. Belum dikompilasi atau diuji.
+diff --git a/README.md b/README.md
+index dd924ad..9fc57c8 100644
+--- a/README.md
++++ b/README.md
+@@ -16,6 +16,11 @@ Butuh Flutter 3.27 atau lebih baru dan Visual Studio dengan beban kerja
+ Untuk ikon di PC, setelah `flutter create` salin `assets/icon/app_icon.ico`
+ ke `windows/runner/resources/`.
+ 
++## Pasang aplikasi
++Unduh `AvaraPlayer-Setup-x.y.z.exe` dari halaman Releases lalu jalankan.
++Installer belum ditandatangani, jadi Windows SmartScreen bisa memberi
++peringatan.
++
+ ## Tanpa memasang Flutter
+ 
+ 1. Unggah isi folder ini ke repo GitHub (termasuk folder `.github`).
+diff --git a/installer/avara_player.iss b/installer/avara_player.iss
+new file mode 100644
+index 0000000..cc6828b
+--- /dev/null
++++ b/installer/avara_player.iss
+@@ -0,0 +1,36 @@
++; Installer Avara Player (Inno Setup). Versi dikirim lewat /DAppVersion=x.y.z
++#ifndef AppVersion
++  #error AppVersion belum diisi
++#endif
++
++[Setup]
++; AppId jangan pernah diubah: dipakai untuk menimpa versi lama.
++AppId={{8F3C2A61-5D47-4E0B-9C1E-7A2B6D9F4E13}
++AppName=Avara Player
++AppVersion={#AppVersion}
++DefaultDirName={autopf}\Avara Player
++DisableProgramGroupPage=yes
++PrivilegesRequired=lowest
++ArchitecturesAllowed=x64compatible
++ArchitecturesInstallIn64BitMode=x64compatible
++SetupIconFile=..\assets\icon\app_icon.ico
++UninstallDisplayIcon={app}\avara_player.exe
++OutputDir=..\dist
++OutputBaseFilename=AvaraPlayer-Setup-{#AppVersion}
++Compression=lzma2
++SolidCompression=yes
++WizardStyle=modern
++CloseApplications=yes
++
++[Tasks]
++Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
++
++[Files]
++Source: "..\build\windows\x64\runner\Release\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
++
++[Icons]
++Name: "{autoprograms}\Avara Player"; Filename: "{app}\avara_player.exe"
++Name: "{autodesktop}\Avara Player"; Filename: "{app}\avara_player.exe"; Tasks: desktopicon
++
++[Run]
++Filename: "{app}\avara_player.exe"; Description: "{cm:LaunchProgram,Avara Player}"; Flags: nowait postinstall skipifsilent
+diff --git a/lib/core/changelog_dialog.dart b/lib/core/changelog_dialog.dart
+index 1a8e647..0179cbd 100644
+--- a/lib/core/changelog_dialog.dart
++++ b/lib/core/changelog_dialog.dart
+@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
+ import 'package:flutter/services.dart';
+ 
+ /// Harus sama dengan versi di pubspec.yaml dan CHANGELOG.md.
+-const appVersion = '1.0.0';
++const appVersion = '1.0.1';
+ 
+ Future<void> showChangelog(BuildContext context) {
+   final text = rootBundle.loadString('CHANGELOG.md');
+diff --git a/pubspec.yaml b/pubspec.yaml
+index 8a55f23..e9f5c76 100644
+--- a/pubspec.yaml
++++ b/pubspec.yaml
+@@ -1,7 +1,7 @@
+ name: avara_player
+ description: Avara Player, aplikasi foto, video, dan musik lokal.
+ publish_to: none
+-version: 1.0.0+1
++version: 1.0.1+2
+ 
+ environment:
+   sdk: ">=3.6.0 <4.0.0"

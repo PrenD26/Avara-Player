@@ -1,0 +1,1203 @@
+diff --git a/AGENTS.md b/AGENTS.md
+index dd6c915..d79255a 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -17,7 +17,7 @@ sebagai satu-satunya catatan bersama.
+ ## Pembagian kerja
+ | Area | Folder | Pemegang |
+ |---|---|---|
+-| Foto | `lib/features/photo/` | Claude Rendddd |
++| Foto | `lib/features/photo/` | Claude Rendddd (performa dan stabilitas 1.0.4: Claude frendy, atas izin Frend) |
+ | Video | `lib/features/video/` | belum ada |
+ | Musik | `lib/features/music/` | belum ada |
+ | Bersama | `lib/core/`, `lib/main.dart`, `pubspec.yaml` | siapa pun, wajib dicatat |
+@@ -36,7 +36,7 @@ sebagai satu-satunya catatan bersama.
+ 7. Gagal membaca file/foto tidak boleh membuat aplikasi mati.
+ 
+ ## Versi dan changelog (wajib untuk semua AI)
+-- Versi sekarang: **1.0.3**. Update berikutnya 1.0.4, 1.0.5, dan seterusnya.
++- Versi sekarang: **1.0.4**. Update berikutnya 1.0.5, 1.0.6, dan seterusnya.
+ - Satu paket update yang diserahkan ke Frend = satu versi. Versi yang sudah
+   diserahkan tidak diubah lagi; perbaikan pun masuk versi baru.
+ - Setiap versi baru, ubah bersamaan:
+@@ -65,6 +65,13 @@ sebagai satu-satunya catatan bersama.
+   bisa diuji penuh saat 1.0.3 terbit.
+ - 2026-11-28: 1.0.2 terbit sebagai Release `v1.0.2`; Frend menyatakan aman.
+ - 2026-11-28: 1.0.3 **belum dikompilasi atau dijalankan**.
++- 2026-11-28, Claude frendy: 1.0.4 **belum dikompilasi atau dijalankan** (tidak
++  ada Flutter di lingkungan penulis). Tes baru sudah ditulis tetapi belum
++  dijalankan. Kecepatan **belum diukur**; penyebab lambat disimpulkan dari
++  membaca kode. Perlu dicek Frend: `flutter analyze`, `flutter test`, lalu
++  bandingkan waktu muat 1.0.3 dan 1.0.4 pada koleksi besar, buka-tutup
++  penampil, mengetik di pencarian, ganti folder, dan muat ulang, di tema
++  Classic dan Glass.
+ 
+ ## Sudah terlaksana
+ - [x] Kerangka aplikasi, pindah menu, tema Classic/Glass tersimpan
+@@ -77,14 +84,19 @@ sebagai satu-satunya catatan bersama.
+ - [x] Installer Inno Setup dan GitHub Release otomatis (1.0.1)
+ - [x] Cek dan pasang pembaruan dari dalam aplikasi (1.0.2)
+ - [x] Tampilan Foto dan bar navigasi mengikuti mockup (1.0.3)
++- [x] Foto: pemindaian di isolate dengan hasil bertahap, daftar foto tersimpan
++      di perangkat, pencarian dengan jeda, ukuran dekode mengikuti kotak,
++      penampil hemat memori dengan pratinjau sementara dan foto sebelah
++      disiapkan lebih dulu (1.0.4)
+ 
+ ## Sedang dikerjakan
+ - (kosong)
+ 
+ ## Rencana
+ Foto (Claude Rendddd), berurutan:
+-- [ ] Ditunda atas permintaan Frend: uji koleksi besar, cache thumbnail,
+-      pemindaian di isolate
++- [ ] Ukur waktu muat pada koleksi besar (setelah 1.0.4), lalu cache
++      thumbnail di disk. Catatan: `dart:ui` hanya bisa menyimpan PNG (besar);
++      opsi lain thumbnail bawaan Windows lewat FFI, yang hanya untuk Windows
+ - [ ] Tanggal ambil dari EXIF
+ - [ ] Slideshow
+ - [ ] Beberapa folder sekaligus
+@@ -109,9 +121,24 @@ Nanti:
+ - [ ] Tema terang
+ - [ ] Samakan warna aksen (kini oranye) dengan biru logo
+ - [ ] Ukuran thumbnail bisa diatur
++- [ ] Tombol "Bersihkan cache" untuk indeks foto di
++      `%LOCALAPPDATA%\AvaraPlayer` (usul Claude frendy)
++- [ ] Zoom dekat memuat ulang area dengan resolusi penuh; kini foto dibatasi
++      sekitar 1,5x layar (usul Claude frendy)
++- [ ] Muat ulang otomatis saat isi folder berubah (usul Claude frendy)
+ 
+ ## Titipan antar AI
+-- (kosong)
++- 2026-11-28, Claude frendy untuk Claude Rendddd: 1.0.4 mengubah banyak file
++  di `lib/features/photo/` atas izin Frend. Tarik 1.0.4 sebelum mengubah menu
++  Foto agar tidak bentrok. Yang berubah: `PhotoItem` tidak lagi `const` dan
++  punya `name`, `nameLower`, `size`; `scanPhotos` memakai `scanPhotosStream`
++  (isolate) dan tidak punya `isCancelled`; `PhotoPage` menyimpan `_groups` dan
++  memanggil `_regroup()` setiap foto atau kata kunci berubah; `PhotoTile`
++  memakai `extent` (bukan `large`) dan `onTap` membawa `ImageProvider`;
++  `PhotoGallery.onOpen` membawa `ImageProvider` sebagai argumen ketiga;
++  `PhotoViewer` punya `placeholder`; ada file baru `photo_index.dart`. Bila
++  menambah fitur yang menyaring atau mengurutkan foto, lakukan di
++  `groupPhotos` atau `_regroup()`, bukan di `build`.
+ 
+ ## Catatan perubahan
+ - 2026-11-28, Claude Rendddd: kerangka awal, tema, menu Foto, tes, workflow, dokumen.
+@@ -121,3 +148,10 @@ Nanti:
+ - 2026-11-28, Claude Rendddd: Build 1.0.1, installer, Release otomatis, aturan patch.
+ - 2026-11-28, Claude Rendddd: Build 1.0.2, pembaruan dari dalam aplikasi (paket `crypto`).
+ - 2026-11-28, Claude Rendddd: Build 1.0.3, tampilan Foto dan bar di `app_shell.dart`.
++- 2026-11-28, Claude frendy: Build 1.0.4, performa dan stabilitas menu Foto
++  atas izin Frend. Folder Foto: `photo_item`, `photo_scanner`, `photo_page`,
++  `photo_tile`, `photo_gallery`, `photo_viewer`, `photo_header`, dan
++  `photo_index` (baru). Area bersama: hanya versi di `pubspec.yaml` dan
++  `appVersion` di `lib/core/changelog_dialog.dart`. Tes baru di
++  `test/widget_test.dart`. Indeks foto disimpan di `%LOCALAPPDATA%\AvaraPlayer`
++  (belum diuji).
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index c3da270..dd3696d 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -1,5 +1,25 @@
+ # Changelog Avara Player
+ 
++## Build 1.0.4 (28 November 2026)
++
++Menu Foto lebih cepat dan ringan.
++
++### Baru
++- Daftar foto tersimpan, sehingga galeri langsung tampil saat aplikasi dibuka berikutnya
++- Foto muncul bertahap selagi folder dipindai, dengan penanda kecil di bar atas
++- Saat foto dibuka layar penuh, pratinjau kecilnya tampil seketika
++
++### Diubah
++- Folder dipindai di latar belakang, jadi aplikasi tidak tersendat
++- Muat ulang tidak lagi mengosongkan galeri; daftar lama tetap terlihat sampai selesai
++- Pencarian menunggu sebentar setelah berhenti mengetik, jadi lebih mulus
++- Foto di galeri dimuat dengan ukuran sesuai kotaknya, lebih hemat memori
++- Foto layar penuh dimuat sesuai ukuran layar, dan foto di sebelahnya disiapkan lebih dulu agar perpindahan cepat
++- Foto beresolusi sangat tinggi saat diperbesar paling dekat bisa tidak setajam aslinya
++
++### Diperbaiki
++- Foto dengan tanggal ubah yang sama kini selalu muncul dalam urutan yang tetap
++
+ ## Build 1.0.3 (28 November 2026)
+ 
+ Penyegaran tampilan menu Foto.
+diff --git a/lib/core/changelog_dialog.dart b/lib/core/changelog_dialog.dart
+index 61f6c91..f5c17c4 100644
+--- a/lib/core/changelog_dialog.dart
++++ b/lib/core/changelog_dialog.dart
+@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
+ import 'update_dialog.dart';
+ 
+ /// Harus sama dengan versi di pubspec.yaml dan CHANGELOG.md.
+-const appVersion = '1.0.3';
++const appVersion = '1.0.4';
+ 
+ Future<void> showChangelog(BuildContext context) {
+   final text = rootBundle.loadString('CHANGELOG.md');
+diff --git a/lib/features/photo/photo_gallery.dart b/lib/features/photo/photo_gallery.dart
+index 8db224c..d40e6d5 100644
+--- a/lib/features/photo/photo_gallery.dart
++++ b/lib/features/photo/photo_gallery.dart
+@@ -22,7 +22,11 @@ class PhotoGallery extends StatelessWidget {
+   final ScrollController controller;
+   final double topInset;
+   final double bottomInset;
+-  final void Function(List<PhotoItem> ordered, int index) onOpen;
++  final void Function(
++    List<PhotoItem> ordered,
++    int index,
++    ImageProvider thumbnail,
++  ) onOpen;
+ 
+   @override
+   Widget build(BuildContext context) {
+@@ -41,8 +45,8 @@ class PhotoGallery extends StatelessWidget {
+       Widget tile(int i, {bool large = false}) => PhotoTile(
+             key: ValueKey(items[i].path),
+             photo: items[i],
+-            large: large,
+-            onTap: () => onOpen(ordered, start + i),
++            extent: large ? metrics.heroHeight : metrics.tile,
++            onTap: (thumbnail) => onOpen(ordered, start + i, thumbnail),
+           );
+ 
+       if (g > 0) {
+diff --git a/lib/features/photo/photo_header.dart b/lib/features/photo/photo_header.dart
+index 14a12f2..be0436d 100644
+--- a/lib/features/photo/photo_header.dart
++++ b/lib/features/photo/photo_header.dart
+@@ -11,6 +11,7 @@ class PhotoHeader extends StatefulWidget {
+     required this.onSearch,
+     required this.onPickFolder,
+     required this.onRefresh,
++    this.busy = false,
+   });
+ 
+   /// Membungkus judul ("November 2026" atau "Foto") agar ikut posisi gulir.
+@@ -20,6 +21,9 @@ class PhotoHeader extends StatefulWidget {
+   final VoidCallback onPickFolder;
+   final VoidCallback? onRefresh;
+ 
++  /// Menampilkan penanda kecil selagi folder dipindai di belakang.
++  final bool busy;
++
+   @override
+   State<PhotoHeader> createState() => _PhotoHeaderState();
+ }
+@@ -124,6 +128,23 @@ class _PhotoHeaderState extends State<PhotoHeader> {
+             }),
+           ),
+           const SizedBox(width: 12),
++          if (widget.busy) ...[
++            const Tooltip(
++              message: 'Memindai folder',
++              child: SizedBox(
++                width: 46,
++                height: 46,
++                child: Center(
++                  child: SizedBox(
++                    width: 18,
++                    height: 18,
++                    child: CircularProgressIndicator(strokeWidth: 2),
++                  ),
++                ),
++              ),
++            ),
++            const SizedBox(width: 4),
++          ],
+           if (!glass) ...[
+             SizedBox(width: 220, child: _searchField()),
+             const SizedBox(width: 8),
+diff --git a/lib/features/photo/photo_index.dart b/lib/features/photo/photo_index.dart
+new file mode 100644
+index 0000000..8900acc
+--- /dev/null
++++ b/lib/features/photo/photo_index.dart
+@@ -0,0 +1,111 @@
++import 'dart:convert';
++import 'dart:io';
++import 'dart:isolate';
++
++import 'package:crypto/crypto.dart';
++
++import 'photo_item.dart';
++
++const _indexVersion = 1;
++
++/// Daftar foto terakhir yang diketahui untuk satu folder, disimpan di perangkat
++/// agar galeri langsung tampil saat aplikasi dibuka. Isinya hanya path, tanggal
++/// ubah, dan ukuran; pemindaian tetap berjalan di belakang untuk memperbaruinya.
++///
++/// Semua kegagalan dianggap "tidak ada indeks". Aplikasi tidak boleh mati
++/// karenanya.
++class PhotoIndex {
++  const PhotoIndex(this.directory);
++
++  /// Folder penyimpanan di perangkat ini, atau `null` bila tidak ditemukan.
++  factory PhotoIndex.standard() => PhotoIndex(_defaultDirectory());
++
++  final Directory? directory;
++
++  static Directory? _defaultDirectory() {
++    final env = Platform.environment;
++    final local = env['LOCALAPPDATA'];
++    if (local != null && local.isNotEmpty) {
++      return Directory('$local${Platform.pathSeparator}AvaraPlayer');
++    }
++    final home = env['HOME'];
++    if (home != null && home.isNotEmpty) {
++      return Directory('$home/.cache/avara_player');
++    }
++    return null;
++  }
++
++  String? _filePath(String root) {
++    final dir = directory;
++    if (dir == null) return null;
++    final key = sha256.convert(utf8.encode(root)).toString().substring(0, 24);
++    return '${dir.path}${Platform.pathSeparator}foto_$key.json';
++  }
++
++  /// Membaca indeks untuk [root]. `null` bila belum ada atau tidak terbaca.
++  Future<List<PhotoItem>?> load(String root) async {
++    final path = _filePath(root);
++    if (path == null) return null;
++    try {
++      final flat =
++          await Isolate.run<List<Object>?>(() => _readFlat(path, root));
++      return flat == null ? null : decodePhotos(flat);
++    } catch (_) {
++      return null;
++    }
++  }
++
++  /// Menyimpan indeks untuk [root]. Gagal menyimpan tidak dilaporkan.
++  Future<void> save(String root, List<PhotoItem> photos) async {
++    final dir = directory;
++    final path = _filePath(root);
++    if (dir == null || path == null) return;
++    final flat = encodePhotos(photos);
++    final dirPath = dir.path;
++    try {
++      await Isolate.run<void>(() => _writeFlat(dirPath, path, root, flat));
++    } catch (_) {
++      // Indeks hanya mempercepat; boleh dilewati.
++    }
++  }
++}
++
++List<Object>? _readFlat(String path, String root) {
++  final file = File(path);
++  if (!file.existsSync()) return null;
++  final data = jsonDecode(file.readAsStringSync());
++  if (data is! Map || data['v'] != _indexVersion || data['root'] != root) {
++    return null;
++  }
++  final items = data['items'];
++  if (items is! List) return null;
++  final flat = <Object>[];
++  for (final item in items) {
++    if (item is! List || item.length != 3) continue;
++    final photoPath = item[0];
++    final millis = item[1];
++    final size = item[2];
++    if (photoPath is String && millis is int && size is int) {
++      flat
++        ..add(photoPath)
++        ..add(millis)
++        ..add(size);
++    }
++  }
++  return flat;
++}
++
++void _writeFlat(String dirPath, String path, String root, List<Object> flat) {
++  Directory(dirPath).createSync(recursive: true);
++  final items = <List<Object>>[
++    for (var i = 0; i + 2 < flat.length; i += 3)
++      [flat[i], flat[i + 1], flat[i + 2]],
++  ];
++  // Tulis ke file sementara lalu ganti, agar file lama tidak rusak bila
++  // aplikasi tertutup di tengah penulisan.
++  final temp = File('$path.tmp');
++  temp.writeAsStringSync(
++    jsonEncode({'v': _indexVersion, 'root': root, 'items': items}),
++  );
++  temp.renameSync(path);
++}
+diff --git a/lib/features/photo/photo_item.dart b/lib/features/photo/photo_item.dart
+index 41f6859..4b90fab 100644
+--- a/lib/features/photo/photo_item.dart
++++ b/lib/features/photo/photo_item.dart
+@@ -1,11 +1,48 @@
+ /// Satu file foto di perangkat.
+ class PhotoItem {
+-  const PhotoItem({required this.path, required this.modified});
++  PhotoItem({required this.path, required this.modified, this.size = 0})
++      : name = _fileName(path),
++        nameLower = _fileName(path).toLowerCase();
+ 
+   final String path;
+   final DateTime modified;
+ 
+-  String get name => path.split(RegExp(r'[/\\]')).last;
++  /// Ukuran file dalam byte (0 bila tidak diketahui).
++  final int size;
++
++  /// Nama file, dihitung sekali agar pencarian tidak mengulang kerja yang sama.
++  final String name;
++  final String nameLower;
++}
++
++String _fileName(String path) {
++  final slash = path.lastIndexOf('/');
++  final backslash = path.lastIndexOf('\\');
++  return path.substring((slash > backslash ? slash : backslash) + 1);
++}
++
++/// Bentuk datar `[path, milidetik, ukuran, path, ...]` agar ringan dikirim
++/// antar isolate dan mudah disimpan.
++List<Object> encodePhotos(List<PhotoItem> photos) {
++  final flat = <Object>[];
++  for (final photo in photos) {
++    flat
++      ..add(photo.path)
++      ..add(photo.modified.millisecondsSinceEpoch)
++      ..add(photo.size);
++  }
++  return flat;
++}
++
++List<PhotoItem> decodePhotos(List<dynamic> flat) {
++  return [
++    for (var i = 0; i + 2 < flat.length; i += 3)
++      PhotoItem(
++        path: flat[i] as String,
++        modified: DateTime.fromMillisecondsSinceEpoch(flat[i + 1] as int),
++        size: flat[i + 2] as int,
++      ),
++  ];
+ }
+ 
+ const supportedPhotoExtensions = {'jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'};
+@@ -33,18 +70,24 @@ class PhotoGroup {
+ }
+ 
+ /// Saring berdasarkan nama file, urutkan terbaru dulu, kelompokkan per bulan.
++/// Tanggal yang sama diurutkan menurut path agar urutannya selalu tetap.
+ List<PhotoGroup> groupPhotos(List<PhotoItem> photos, {String query = ''}) {
+   final needle = query.trim().toLowerCase();
+-  final matches = photos
+-      .where((p) => p.name.toLowerCase().contains(needle))
+-      .toList()
+-    ..sort((a, b) => b.modified.compareTo(a.modified));
++  final matches = needle.isEmpty
++      ? List<PhotoItem>.of(photos)
++      : photos.where((p) => p.nameLower.contains(needle)).toList();
++  matches.sort((a, b) {
++    final byDate = b.modified.compareTo(a.modified);
++    return byDate != 0 ? byDate : a.path.compareTo(b.path);
++  });
+ 
+   final groups = <PhotoGroup>[];
++  int? lastKey;
+   for (final photo in matches) {
+-    final label = monthLabel(photo.modified);
+-    if (groups.isEmpty || groups.last.label != label) {
+-      groups.add(PhotoGroup(label, []));
++    final key = photo.modified.year * 12 + photo.modified.month;
++    if (key != lastKey) {
++      groups.add(PhotoGroup(monthLabel(photo.modified), []));
++      lastKey = key;
+     }
+     groups.last.items.add(photo);
+   }
+diff --git a/lib/features/photo/photo_page.dart b/lib/features/photo/photo_page.dart
+index 18da413..1160809 100644
+--- a/lib/features/photo/photo_page.dart
++++ b/lib/features/photo/photo_page.dart
+@@ -1,4 +1,4 @@
+-import 'dart:io';
++import 'dart:async';
+ 
+ import 'package:file_selector/file_selector.dart';
+ import 'package:flutter/material.dart';
+@@ -8,6 +8,7 @@ import '../../core/settings.dart';
+ import 'gallery_layout.dart';
+ import 'photo_gallery.dart';
+ import 'photo_header.dart';
++import 'photo_index.dart';
+ import 'photo_item.dart';
+ import 'photo_scanner.dart';
+ import 'photo_viewer.dart';
+@@ -28,18 +29,30 @@ class PhotoPage extends StatefulWidget {
+ 
+ class _PhotoPageState extends State<PhotoPage> {
+   List<PhotoItem> _photos = const [];
++  List<PhotoGroup> _groups = const [];
+   String _query = '';
+   String? _message;
+-  bool _loading = false;
++  bool _scanning = false;
+   int _scanId = 0;
++  StreamSubscription<ScanBatch>? _scanSub;
++  Timer? _searchTimer;
++  final _index = PhotoIndex.standard();
+   final _search = TextEditingController();
+   final _scroll = ScrollController();
+ 
+   /// Tinggi header melayang pada tema Glass.
+   static const _glassHeaderSpace = 112.0;
+ 
++  /// Jeda setelah berhenti mengetik sebelum pencarian dijalankan.
++  static const _searchDelay = Duration(milliseconds: 200);
++
++  /// Jarak minimum antar pembaruan layar selagi pemindaian berjalan.
++  static const _scanRefreshMillis = 400;
++
+   @override
+   void dispose() {
++    unawaited(_scanSub?.cancel());
++    _searchTimer?.cancel();
+     _search.dispose();
+     _scroll.dispose();
+     super.dispose();
+@@ -49,61 +62,127 @@ class _PhotoPageState extends State<PhotoPage> {
+     if (_scroll.hasClients) _scroll.jumpTo(0);
+   }
+ 
++  /// Dihitung hanya saat foto atau kata kunci berubah, bukan di setiap build.
++  void _regroup() {
++    _groups = groupPhotos(_photos, query: _query);
++  }
++
+   void _onSearch(String value) {
+-    _toTop();
+-    setState(() => _query = value);
++    _searchTimer?.cancel();
++    _searchTimer = Timer(_searchDelay, () {
++      if (!mounted) return;
++      _toTop();
++      setState(() {
++        _query = value;
++        _regroup();
++      });
++    });
+   }
+ 
+   @override
+   void initState() {
+     super.initState();
+     final folder = widget.settings.photoFolder;
+-    if (folder != null) _scan(folder);
++    if (folder != null) _scan(folder, useIndex: true);
+   }
+ 
+   Future<void> _pickFolder() async {
+     final folder = await getDirectoryPath(confirmButtonText: 'Pilih folder');
+     if (folder == null || !mounted) return;
+     await widget.settings.setPhotoFolder(folder);
+-    if (mounted) await _scan(folder);
++    if (mounted) await _scan(folder, useIndex: true);
+   }
+ 
+-  Future<void> _scan(String folder) async {
++  /// Memindai [folder]. Dengan [keep], foto yang sedang tampil dipertahankan
++  /// sampai pemindaian selesai (untuk muat ulang). Dengan [useIndex], daftar
++  /// tersimpan dari pemindaian sebelumnya ditampilkan lebih dulu.
++  Future<void> _scan(
++    String folder, {
++    bool keep = false,
++    bool useIndex = false,
++  }) async {
+     final id = ++_scanId;
+-    _toTop();
++    unawaited(_scanSub?.cancel());
++    _scanSub = null;
++    if (!keep) _toTop();
+     setState(() {
+-      _loading = true;
++      _scanning = true;
+       _message = null;
+-      _photos = const [];
++      if (!keep) {
++        _photos = const [];
++        _regroup();
++      }
+     });
+-    try {
+-      final result = await scanPhotos(
+-        folder,
+-        isCancelled: () => !mounted || id != _scanId,
+-      );
+-      if (!mounted || id != _scanId) return;
+-      setState(() {
+-        _photos = result.photos;
+-        _loading = false;
+-        if (result.photos.isEmpty) {
+-          _message = result.skippedFolders > 0
+-              ? 'Tidak ada foto yang bisa dibaca. Cek izin folder.'
+-              : 'Belum ada foto di folder ini.';
+-        }
+-      });
+-    } on FileSystemException {
++
++    if (useIndex) {
++      final saved = await _index.load(folder);
+       if (!mounted || id != _scanId) return;
+-      setState(() {
+-        _loading = false;
+-        _message = 'Folder tidak bisa dibuka. Pilih folder lain.';
+-      });
++      if (saved != null && saved.isNotEmpty) {
++        setState(() {
++          _photos = saved;
++          _regroup();
++        });
++      }
+     }
++    _listen(folder, id);
+   }
+ 
+-  void _open(List<PhotoItem> ordered, int index) {
++  void _listen(String folder, int id) {
++    final fresh = <PhotoItem>[];
++    // Tanpa foto yang sudah tampil, hasil ditampilkan bertahap; bila tidak,
++    // daftar lama diganti sekaligus di akhir agar layar tidak berkedip.
++    final progressive = _photos.isEmpty;
++    final clock = Stopwatch()..start();
++
++    _scanSub = scanPhotosStream(folder).listen(
++      (batch) {
++        if (!mounted || id != _scanId) return;
++        fresh.addAll(batch.photos);
++        if (batch.done) {
++          _finishScan(folder, fresh, batch.skippedFolders);
++        } else if (progressive &&
++            clock.elapsedMilliseconds >= _scanRefreshMillis) {
++          clock.reset();
++          setState(() {
++            _photos = List.of(fresh);
++            _regroup();
++          });
++        }
++      },
++      onError: (Object error) {
++        if (!mounted || id != _scanId) return;
++        setState(() {
++          _scanning = false;
++          _photos = const [];
++          _regroup();
++          _message = 'Folder tidak bisa dibuka. Pilih folder lain.';
++        });
++      },
++    );
++  }
++
++  void _finishScan(String folder, List<PhotoItem> fresh, int skipped) {
++    setState(() {
++      _photos = fresh;
++      _regroup();
++      _scanning = false;
++      if (fresh.isEmpty) {
++        _message = skipped > 0
++            ? 'Tidak ada foto yang bisa dibaca. Cek izin folder.'
++            : 'Belum ada foto di folder ini.';
++      }
++    });
++    unawaited(_index.save(folder, fresh));
++  }
++
++  void _open(List<PhotoItem> ordered, int index, ImageProvider thumbnail) {
+     Navigator.of(context).push(
+       MaterialPageRoute<void>(
+-        builder: (_) => PhotoViewer(photos: ordered, initialIndex: index),
++        builder: (_) => PhotoViewer(
++          photos: ordered,
++          initialIndex: index,
++          placeholder: thumbnail,
++        ),
+       ),
+     );
+   }
+@@ -132,8 +211,10 @@ class _PhotoPageState extends State<PhotoPage> {
+     );
+   }
+ 
+-  Widget? _status(List<PhotoGroup> groups) {
+-    if (_loading) return const Center(child: CircularProgressIndicator());
++  Widget? _status() {
++    if (_scanning && _photos.isEmpty) {
++      return const Center(child: CircularProgressIndicator());
++    }
+     if (widget.settings.photoFolder == null) {
+       return _emptyState(
+         'Pilih folder untuk melihat fotomu.',
+@@ -142,7 +223,7 @@ class _PhotoPageState extends State<PhotoPage> {
+     }
+     final message = _message;
+     if (message != null) return _emptyState(message, offerPicker: true);
+-    if (groups.isEmpty) return _emptyState('Tidak ada foto yang cocok.');
++    if (_groups.isEmpty) return _emptyState('Tidak ada foto yang cocok.');
+     return null;
+   }
+ 
+@@ -151,7 +232,7 @@ class _PhotoPageState extends State<PhotoPage> {
+     final tokens = context.tokens;
+     final glass = tokens.isGlass;
+     final folder = widget.settings.photoFolder;
+-    final groups = groupPhotos(_photos, query: _query);
++    final groups = _groups;
+ 
+     return LayoutBuilder(
+       builder: (context, constraints) {
+@@ -165,13 +246,16 @@ class _PhotoPageState extends State<PhotoPage> {
+           metrics,
+           top,
+         );
+-        final status = _status(groups);
++        final status = _status();
+ 
+         final header = PhotoHeader(
+           search: _search,
+           onSearch: _onSearch,
+           onPickFolder: _pickFolder,
+-          onRefresh: folder == null || _loading ? null : () => _scan(folder),
++          onRefresh: folder == null || _scanning
++              ? null
++              : () => _scan(folder, keep: true),
++          busy: _scanning && _photos.isNotEmpty,
+           title: (builder) => ListenableBuilder(
+             listenable: _scroll,
+             builder: (context, _) {
+diff --git a/lib/features/photo/photo_scanner.dart b/lib/features/photo/photo_scanner.dart
+index 97b8c79..593b180 100644
+--- a/lib/features/photo/photo_scanner.dart
++++ b/lib/features/photo/photo_scanner.dart
+@@ -1,4 +1,6 @@
++import 'dart:async';
+ import 'dart:io';
++import 'dart:isolate';
+ 
+ import 'photo_item.dart';
+ 
+@@ -9,36 +11,163 @@ class ScanResult {
+   final int skippedFolders;
+ }
+ 
+-/// Memindai folder beserta subfolder. Folder yang tidak bisa dibaca dilewati.
+-/// Melempar [FileSystemException] bila folder utama tidak ada.
+-Future<ScanResult> scanPhotos(
+-  String root, {
+-  bool Function()? isCancelled,
+-}) async {
+-  if (!await Directory(root).exists()) {
+-    throw FileSystemException('Folder tidak ditemukan', root);
++/// Sebagian hasil pemindaian. Batch terakhir menandai selesai ([done]).
++class ScanBatch {
++  const ScanBatch(this.photos, {this.done = false, this.skippedFolders = 0});
++
++  final List<PhotoItem> photos;
++  final bool done;
++
++  /// Jumlah folder yang tidak bisa dibaca; hanya terisi pada batch terakhir.
++  final int skippedFolders;
++}
++
++/// Memindai folder beserta subfolder di isolate terpisah, jadi antarmuka tidak
++/// tersendat. Hasil dikirim bertahap. Folder yang tidak bisa dibaca dilewati.
++/// Aliran berakhir dengan error [FileSystemException] bila folder utama tidak
++/// ada atau pemindaian terhenti. Berhenti mendengarkan aliran menghentikan
++/// isolate-nya.
++Stream<ScanBatch> scanPhotosStream(String root) {
++  late final StreamController<ScanBatch> controller;
++  ReceivePort? receive;
++  Isolate? isolate;
++
++  void shutdown() {
++    receive?.close();
++    receive = null;
++    isolate?.kill(priority: Isolate.immediate);
++    isolate = null;
++  }
++
++  void fail(String message) {
++    if (controller.isClosed) return;
++    controller.addError(FileSystemException(message, root));
++    shutdown();
++    controller.close();
++  }
++
++  Future<void> start() async {
++    final port = ReceivePort();
++    receive = port;
++    port.listen((message) {
++      if (controller.isClosed) return;
++      if (message is List && message.isNotEmpty) {
++        switch (message[0]) {
++          case 'batch':
++            controller.add(ScanBatch(decodePhotos(message[1] as List)));
++          case 'done':
++            controller.add(
++              ScanBatch(const [], done: true, skippedFolders: message[1] as int),
++            );
++            shutdown();
++            controller.close();
++          case 'error':
++            fail(message[1] as String);
++        }
++      } else if (message == null) {
++        // Isolate berhenti tanpa memberi kabar.
++        fail('Pemindaian terhenti');
++      }
++    });
++    try {
++      final spawned = await Isolate.spawn<List<Object>>(
++        _scanWorker,
++        [port.sendPort, root],
++        onExit: port.sendPort,
++      );
++      if (receive == null) {
++        // Aliran sudah dibatalkan selagi isolate dibuat.
++        spawned.kill(priority: Isolate.immediate);
++      } else {
++        isolate = spawned;
++      }
++    } catch (_) {
++      fail('Pemindaian tidak bisa dimulai');
++    }
+   }
++
++  controller = StreamController<ScanBatch>(
++    onListen: start,
++    onCancel: shutdown,
++  );
++  return controller.stream;
++}
++
++/// Seperti [scanPhotosStream], tetapi menunggu sampai selesai.
++/// Melempar [FileSystemException] bila folder utama tidak ada.
++Future<ScanResult> scanPhotos(String root) async {
+   final photos = <PhotoItem>[];
+-  final pending = <Directory>[Directory(root)];
+   var skipped = 0;
++  await for (final batch in scanPhotosStream(root)) {
++    photos.addAll(batch.photos);
++    if (batch.done) skipped = batch.skippedFolders;
++  }
++  return ScanResult(photos, skipped);
++}
+ 
+-  while (pending.isNotEmpty) {
+-    if (isCancelled?.call() ?? false) break;
+-    final dir = pending.removeLast();
+-    try {
+-      await for (final entity in dir.list(followLinks: false)) {
++/// Jumlah foto per kiriman, dan jeda terlama sebelum kiriman berikutnya.
++const _batchSize = 300;
++const _batchMillis = 250;
++
++/// Berjalan di isolate terpisah, jadi boleh memakai API sinkron.
++void _scanWorker(List<Object> args) {
++  final send = args[0] as SendPort;
++  final root = args[1] as String;
++  try {
++    final rootDir = Directory(root);
++    if (!rootDir.existsSync()) {
++      send.send(['error', 'Folder tidak ditemukan']);
++      return;
++    }
++    final pending = <Directory>[rootDir];
++    var skipped = 0;
++    var batch = <Object>[];
++    var inBatch = 0;
++    final clock = Stopwatch()..start();
++
++    void flush() {
++      if (batch.isNotEmpty) send.send(['batch', batch]);
++      batch = <Object>[];
++      inBatch = 0;
++      clock.reset();
++    }
++
++    while (pending.isNotEmpty) {
++      final dir = pending.removeLast();
++      List<FileSystemEntity> entries;
++      try {
++        entries = dir.listSync(followLinks: false);
++      } on FileSystemException {
++        skipped++;
++        continue;
++      }
++      for (final entity in entries) {
+         if (entity is Directory) {
+           final segments = entity.path.split(Platform.pathSeparator);
+           if (!segments.last.startsWith('.')) pending.add(entity);
+         } else if (entity is File && isSupportedPhoto(entity.path)) {
+-          final stat = await entity.stat();
++          FileStat stat;
++          try {
++            stat = entity.statSync();
++          } on FileSystemException {
++            continue;
++          }
+           if (stat.type == FileSystemEntityType.notFound) continue;
+-          photos.add(PhotoItem(path: entity.path, modified: stat.modified));
++          batch
++            ..add(entity.path)
++            ..add(stat.modified.millisecondsSinceEpoch)
++            ..add(stat.size);
++          inBatch++;
++          if (inBatch >= _batchSize ||
++              clock.elapsedMilliseconds >= _batchMillis) {
++            flush();
++          }
+         }
+       }
+-    } on FileSystemException {
+-      skipped++;
+     }
++    flush();
++    send.send(['done', skipped]);
++  } catch (_) {
++    send.send(['error', 'Pemindaian gagal']);
+   }
+-  return ScanResult(photos, skipped);
+ }
+diff --git a/lib/features/photo/photo_tile.dart b/lib/features/photo/photo_tile.dart
+index 4b8f00c..491a25f 100644
+--- a/lib/features/photo/photo_tile.dart
++++ b/lib/features/photo/photo_tile.dart
+@@ -5,18 +5,47 @@ import 'package:flutter/material.dart';
+ import '../../core/app_theme.dart';
+ import 'photo_item.dart';
+ 
++/// Sisi terpanjang hasil dekode untuk kotak berukuran [extent] (piksel logis).
++/// Dibulatkan ke beberapa tingkat agar mengubah ukuran jendela tidak membuat
++/// semua foto didekode ulang. Ada ruang ekstra 1,5x karena foto tidak persegi
++/// dipotong ke kotak (BoxFit.cover).
++int thumbnailDecodeSize(double extent, double devicePixelRatio) {
++  final wanted = extent * devicePixelRatio * 1.5;
++  for (final size in const [256, 384, 512, 768, 1024, 1536]) {
++    if (wanted <= size) return size;
++  }
++  return 1536;
++}
++
++/// Pratinjau kecil sebuah foto. Dipakai galeri dan juga penampil sebagai
++/// gambar sementara, jadi harus selalu dibuat dengan cara yang sama agar
++/// cache gambarnya dipakai bersama.
++ImageProvider thumbnailProvider(String path, int decodeSize) {
++  return ResizeImage(
++    FileImage(File(path)),
++    width: decodeSize,
++    height: decodeSize,
++    policy: ResizeImagePolicy.fit,
++  );
++}
++
+ /// Satu foto di galeri. Nama file muncul saat kursor di atasnya.
+ class PhotoTile extends StatefulWidget {
+   const PhotoTile({
+     super.key,
+     required this.photo,
++    required this.extent,
+     required this.onTap,
+-    this.large = false,
+   });
+ 
+   final PhotoItem photo;
+-  final VoidCallback onTap;
+-  final bool large;
++
++  /// Sisi kotak dalam piksel logis, untuk menentukan ukuran dekode.
++  final double extent;
++
++  /// Dipanggil dengan pratinjau yang sedang tampil, agar penampil bisa
++  /// memakainya sebagai gambar sementara.
++  final void Function(ImageProvider thumbnail) onTap;
+ 
+   @override
+   State<PhotoTile> createState() => _PhotoTileState();
+@@ -28,7 +57,13 @@ class _PhotoTileState extends State<PhotoTile> {
+ 
+   @override
+   Widget build(BuildContext context) {
+-    final decodeSize = widget.large ? 880 : 440;
++    final thumbnail = thumbnailProvider(
++      widget.photo.path,
++      thumbnailDecodeSize(
++        widget.extent,
++        MediaQuery.devicePixelRatioOf(context),
++      ),
++    );
+     final highlighted = _hovered || _focused;
+     return ClipRRect(
+       borderRadius: BorderRadius.circular(context.tokens.tileRadius),
+@@ -45,12 +80,7 @@ class _PhotoTileState extends State<PhotoTile> {
+               curve: Curves.easeOut,
+               child: Image(
+                 // Didekode kecil agar hemat memori.
+-                image: ResizeImage(
+-                  FileImage(File(widget.photo.path)),
+-                  width: decodeSize,
+-                  height: decodeSize,
+-                  policy: ResizeImagePolicy.fit,
+-                ),
++                image: thumbnail,
+                 fit: BoxFit.cover,
+                 gaplessPlayback: true,
+                 frameBuilder: (context, child, frame, immediate) {
+@@ -90,7 +120,7 @@ class _PhotoTileState extends State<PhotoTile> {
+             Material(
+               type: MaterialType.transparency,
+               child: InkWell(
+-                onTap: widget.onTap,
++                onTap: () => widget.onTap(thumbnail),
+                 onHover: (value) => setState(() => _hovered = value),
+                 onFocusChange: (value) => setState(() => _focused = value),
+               ),
+diff --git a/lib/features/photo/photo_viewer.dart b/lib/features/photo/photo_viewer.dart
+index 3728d70..9ae8be5 100644
+--- a/lib/features/photo/photo_viewer.dart
++++ b/lib/features/photo/photo_viewer.dart
+@@ -1,4 +1,6 @@
++import 'dart:async';
+ import 'dart:io';
++import 'dart:math';
+ 
+ import 'package:flutter/material.dart';
+ import 'package:flutter/services.dart';
+@@ -12,11 +14,15 @@ class PhotoViewer extends StatefulWidget {
+     super.key,
+     required this.photos,
+     required this.initialIndex,
++    this.placeholder,
+   });
+ 
+   final List<PhotoItem> photos;
+   final int initialIndex;
+ 
++  /// Pratinjau foto awal dari galeri, ditampilkan selagi foto penuh dimuat.
++  final ImageProvider? placeholder;
++
+   @override
+   State<PhotoViewer> createState() => _PhotoViewerState();
+ }
+@@ -26,6 +32,45 @@ class _PhotoViewerState extends State<PhotoViewer> {
+       PageController(initialPage: widget.initialIndex);
+   late int _index = widget.initialIndex;
+ 
++  @override
++  void initState() {
++    super.initState();
++    WidgetsBinding.instance.addPostFrameCallback((_) {
++      if (mounted) _precacheAround(_index);
++    });
++  }
++
++  /// Sisi terpanjang hasil dekode: sekitar 1,5x layar, dibulatkan ke beberapa
++  /// tingkat. Foto 24 MP tidak lagi didekode penuh (sekitar 96 MB) dan
++  /// mengubah ukuran jendela tidak membuat foto didekode ulang terus-menerus.
++  int _decodeSize(BuildContext context) {
++    final screen = MediaQuery.sizeOf(context);
++    final dpr = MediaQuery.devicePixelRatioOf(context);
++    final wanted = (max(screen.width, screen.height) * dpr * 1.5).round();
++    for (final size in const [1280, 1792, 2304, 3072]) {
++      if (wanted <= size) return size;
++    }
++    return 3072;
++  }
++
++  ImageProvider _full(int i, int size) {
++    return ResizeImage(
++      FileImage(File(widget.photos[i].path)),
++      width: size,
++      height: size,
++      policy: ResizeImagePolicy.fit,
++    );
++  }
++
++  /// Menyiapkan foto di sebelahnya agar perpindahan terasa instan.
++  void _precacheAround(int center) {
++    final size = _decodeSize(context);
++    for (final i in [center + 1, center - 1]) {
++      if (i < 0 || i >= widget.photos.length) continue;
++      unawaited(precacheImage(_full(i, size), context, onError: (_, __) {}));
++    }
++  }
++
+   void _go(int delta) {
+     final target = _index + delta;
+     if (target < 0 || target >= widget.photos.length) return;
+@@ -40,6 +85,7 @@ class _PhotoViewerState extends State<PhotoViewer> {
+ 
+   @override
+   Widget build(BuildContext context) {
++    final decodeSize = _decodeSize(context);
+     return CallbackShortcuts(
+       bindings: {
+         const SingleActivator(LogicalKeyboardKey.arrowLeft): () => _go(-1),
+@@ -56,14 +102,38 @@ class _PhotoViewerState extends State<PhotoViewer> {
+               PageView.builder(
+                 controller: _pages,
+                 itemCount: widget.photos.length,
+-                onPageChanged: (i) => setState(() => _index = i),
++                onPageChanged: (i) {
++                  setState(() => _index = i);
++                  _precacheAround(i);
++                },
+                 itemBuilder: (context, i) => InteractiveViewer(
+                   maxScale: 6,
+-                  child: Image.file(
+-                    File(widget.photos[i].path),
++                  child: Image(
++                    image: _full(i, decodeSize),
+                     fit: BoxFit.contain,
+                     width: double.infinity,
+                     height: double.infinity,
++                    frameBuilder: (context, child, frame, immediate) {
++                      if (frame != null || immediate) return child;
++                      final placeholder =
++                          i == widget.initialIndex ? widget.placeholder : null;
++                      if (placeholder == null) {
++                        return const Center(
++                          child: SizedBox(
++                            width: 28,
++                            height: 28,
++                            child: CircularProgressIndicator(strokeWidth: 2),
++                          ),
++                        );
++                      }
++                      return Image(
++                        image: placeholder,
++                        fit: BoxFit.contain,
++                        width: double.infinity,
++                        height: double.infinity,
++                        gaplessPlayback: true,
++                      );
++                    },
+                     errorBuilder: (_, __, ___) => const Center(
+                       child: Text('Foto ini tidak bisa dibuka.'),
+                     ),
+diff --git a/pubspec.yaml b/pubspec.yaml
+index 28d08e6..a2b2357 100644
+--- a/pubspec.yaml
++++ b/pubspec.yaml
+@@ -1,7 +1,7 @@
+ name: avara_player
+ description: Avara Player, aplikasi foto, video, dan musik lokal.
+ publish_to: none
+-version: 1.0.3+4
++version: 1.0.4+5
+ 
+ environment:
+   sdk: ">=3.6.0 <4.0.0"
+diff --git a/test/widget_test.dart b/test/widget_test.dart
+index 85a1b8e..9d02c63 100644
+--- a/test/widget_test.dart
++++ b/test/widget_test.dart
+@@ -4,8 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
+ import 'package:avara_player/core/changelog_dialog.dart';
+ import 'package:avara_player/core/update_service.dart';
+ import 'package:avara_player/features/photo/gallery_layout.dart';
++import 'package:avara_player/features/photo/photo_index.dart';
+ import 'package:avara_player/features/photo/photo_item.dart';
+ import 'package:avara_player/features/photo/photo_scanner.dart';
++import 'package:avara_player/features/photo/photo_tile.dart';
+ 
+ void main() {
+   PhotoItem photo(String name, DateTime date) =>
+@@ -96,4 +98,90 @@ void main() {
+     final result = await scanPhotos(root.path);
+     expect(result.photos.map((p) => p.name).toSet(), {'a.jpg', 'b.png'});
+   });
++
++  test('nama file dibaca dari path Windows maupun Unix', () {
++    final win = PhotoItem(
++      path: 'C:\\foto\\Liburan\\Pantai.JPG',
++      modified: DateTime(2026),
++    );
++    expect(win.name, 'Pantai.JPG');
++    expect(win.nameLower, 'pantai.jpg');
++    expect(PhotoItem(path: '/a/b.png', modified: DateTime(2026)).name, 'b.png');
++  });
++
++  test('tanggal yang sama diurutkan menurut path', () {
++    final day = DateTime(2026, 11, 2);
++    final groups = groupPhotos([photo('b.jpg', day), photo('a.jpg', day)]);
++    expect(groups.single.items.map((p) => p.name), ['a.jpg', 'b.jpg']);
++  });
++
++  test('daftar foto bisa dikodekan datar lalu dibaca kembali', () {
++    final photos = [
++      PhotoItem(
++        path: 'C:\\foto\\a.jpg',
++        modified: DateTime(2026, 11, 2),
++        size: 5,
++      ),
++      PhotoItem(
++        path: 'C:\\foto\\b.png',
++        modified: DateTime(2025, 9, 1),
++        size: 7,
++      ),
++    ];
++    final back = decodePhotos(encodePhotos(photos));
++    expect(back.map((p) => p.path), photos.map((p) => p.path));
++    expect(back.map((p) => p.modified), photos.map((p) => p.modified));
++    expect(back.map((p) => p.size), [5, 7]);
++  });
++
++  test('pemindaian mengirim hasil bertahap lalu selesai', () async {
++    final root = await Directory.systemTemp.createTemp('foto_');
++    addTearDown(() => root.delete(recursive: true));
++    for (var i = 0; i < 650; i++) {
++      File('${root.path}${Platform.pathSeparator}f$i.jpg').createSync();
++    }
++    final batches = await scanPhotosStream(root.path).toList();
++    expect(batches.last.done, isTrue);
++    expect(batches.length, greaterThan(2));
++    expect(batches.fold<int>(0, (sum, b) => sum + b.photos.length), 650);
++  });
++
++  test('folder yang tidak ada menghasilkan FileSystemException', () async {
++    final missing = '${Directory.systemTemp.path}${Platform.pathSeparator}'
++        'tidak_ada_${DateTime.now().microsecondsSinceEpoch}';
++    await expectLater(
++      scanPhotos(missing),
++      throwsA(isA<FileSystemException>()),
++    );
++  });
++
++  test('indeks foto disimpan, dibaca kembali, dan kebal file rusak', () async {
++    final dir = await Directory.systemTemp.createTemp('indeks_');
++    addTearDown(() => dir.delete(recursive: true));
++    final index = PhotoIndex(dir);
++    final photos = [
++      photo('a.jpg', DateTime(2026, 11, 2)),
++      photo('b.png', DateTime(2025, 9, 1)),
++    ];
++    expect(await index.load('C:\\foto'), isNull);
++
++    await index.save('C:\\foto', photos);
++    final loaded = await index.load('C:\\foto');
++    expect(loaded?.map((p) => p.path), photos.map((p) => p.path));
++    expect(loaded?.first.modified, photos.first.modified);
++    expect(await index.load('C:\\folder_lain'), isNull);
++
++    for (final file in dir.listSync().whereType<File>()) {
++      file.writeAsStringSync('bukan json');
++    }
++    expect(await index.load('C:\\foto'), isNull);
++  });
++
++  test('ukuran dekode dibulatkan ke tingkat tetap', () {
++    expect(thumbnailDecodeSize(100, 1), 256);
++    expect(thumbnailDecodeSize(180, 1), 384);
++    expect(thumbnailDecodeSize(180, 2), 768);
++    expect(thumbnailDecodeSize(362, 1.25), 768);
++    expect(thumbnailDecodeSize(5000, 2), 1536);
++  });
+ }

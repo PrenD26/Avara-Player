@@ -87,26 +87,13 @@ class _PhotoTileState extends State<PhotoTile> {
           fit: StackFit.expand,
           children: [
             const ColoredBox(color: Color(0xFF1C1C20)),
-            AnimatedScale(
-              scale: highlighted ? 1.03 : 1,
-              duration: const Duration(milliseconds: 180),
-              curve: Curves.easeOut,
-              child: Image(
-                // Didekode kecil agar hemat memori.
-                image: thumbnail,
-                fit: BoxFit.cover,
-                gaplessPlayback: true,
-                frameBuilder: (context, child, frame, immediate) {
-                  if (immediate) return child;
-                  return AnimatedOpacity(
-                    opacity: frame == null ? 0 : 1,
-                    duration: const Duration(milliseconds: 200),
-                    child: child,
-                  );
-                },
-                errorBuilder: (_, __, ___) => const Center(
-                  child: Icon(Icons.broken_image_outlined),
-                ),
+            Image(
+              // Didekode kecil agar hemat memori.
+              image: thumbnail,
+              fit: BoxFit.cover,
+              gaplessPlayback: true,
+              errorBuilder: (_, __, ___) => const Center(
+                child: Icon(Icons.broken_image_outlined),
               ),
             ),
             if (highlighted)

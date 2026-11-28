@@ -1,0 +1,2586 @@
+diff --git a/AGENTS.md b/AGENTS.md
+index aa7edb3..64c95a3 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -19,7 +19,7 @@ sebagai satu-satunya catatan bersama.
+ |---|---|---|
+ | Foto | `lib/features/photo/` | Claude Rendddd (performa dan stabilitas 1.0.4: Claude frendy, atas izin Frend) |
+ | Video | `lib/features/video/` | belum ada |
+-| Musik | `lib/features/music/` | belum ada |
++| Musik | `lib/features/music/` | Claude rendzz (atas izin Frend) |
+ | Bersama | `lib/core/`, `lib/main.dart`, `pubspec.yaml` | siapa pun, wajib dicatat |
+ 
+ Catatan 2026-11-28: **opencode** mengerjakan Build 1.0.5 (performa dan
+@@ -40,7 +40,7 @@ Rendddd; perubahan dicatat di **Titipan** dan **Catatan perubahan**.
+ 7. Gagal membaca file/foto tidak boleh membuat aplikasi mati.
+ 
+ ## Versi dan changelog (wajib untuk semua AI)
+-- Versi sekarang: **1.0.5**. Update berikutnya 1.0.6, 1.0.7, dan seterusnya.
++- Versi sekarang: **1.0.6**. Update berikutnya 1.0.7, 1.0.8, dan seterusnya.
+ - Satu paket update yang diserahkan ke Frend = satu versi. Versi yang sudah
+   diserahkan tidak diubah lagi; perbaikan pun masuk versi baru.
+ - Setiap versi baru, ubah bersamaan:
+@@ -81,6 +81,24 @@ Rendddd; perubahan dicatat di **Titipan** dan **Catatan perubahan**.
+   `flutter analyze`, `flutter test`, lalu bandingkan RAM dan waktu muat 1.0.4
+   vs 1.0.5 pada koleksi besar, scaling Windows 100% dan 200%, tema Classic
+   dan Glass, serta buka-tutup penampil.
++- 2026-11-28, Claude rendzz: 1.0.6 **belum dikompilasi atau dijalankan sebagai
++  aplikasi** (tidak ada Flutter di lingkungan penulis, dan pub.dev tidak
++  terjangkau, jadi `media_kit`, `media_kit_libs_windows_audio`, dan
++  `audio_metadata_reader` belum pernah di-`pub get`). Yang sudah dijalankan:
++  logika murni Musik (antrean putar, pengontrol dengan pemutar palsu,
++  pemindaian, indeks, pencarian; `test/music_test.dart`) memakai Dart SDK 3.14
++  dengan paket tiruan untuk `flutter`, `flutter_test`, `crypto`, dan
++  `audio_metadata_reader`: 30 tes lolos dan analisis bersih. Berkas tampilan
++  (`music_page`, `music_header`, `music_list`, `music_player_bar`) hanya
++  diperiksa sintaksnya dan belum pernah digambar. Belum diuji: suara
++  sungguhan; nama file berspasi atau berhuruf Unicode pada `Media(path)`;
++  pembacaan tag format nyata (kolom tag dibaca lewat `dynamic`, jadi bila nama
++  kolom paketnya berbeda, judul jatuh ke nama file tanpa error); ukuran
++  installer; `flutter build windows` dengan `media_kit_libs_windows_audio`
++  (mengunduh libmpv dari GitHub saat build; bila CI gagal, mulai dari sana);
++  tampilan di Classic dan Glass. Perlu dicek Frend: `flutter analyze`,
++  `flutter test`, putar beberapa format, buka-tutup menu Musik saat lagu
++  jalan, cari lagu, bandingkan RAM, tema Classic dan Glass.
+ 
+ ## Sudah terlaksana
+ - [x] Kerangka aplikasi, pindah menu, tema Classic/Glass tersimpan
+@@ -100,6 +118,11 @@ Rendddd; perubahan dicatat di **Titipan** dan **Catatan perubahan**.
+ - [x] Foto: batas ukuran thumbnail, hanya foto berikutnya yang disiapkan,
+       daftar terurut tanpa sort ulang, cache gambar lebih kecil, dan indeks
+       yang tidak menimpa hasil baik (1.0.5)
++- [x] Musik: pilih folder (diingat), pindai subfolder di isolate dengan hasil
++      bertahap, indeks tersimpan, tag judul/artis/album/lama dibaca dan dipakai
++      ulang bila file tidak berubah, pencarian, daftar bertinggi tetap, pemutar
++      (putar/jeda, sebelumnya/berikutnya, geser posisi, volume, acak, ulang
++      semua/satu) dengan `media_kit`, bar pemutar untuk Classic dan Glass (1.0.6)
+ 
+ ## Sedang dikerjakan
+ - (kosong)
+@@ -117,8 +140,16 @@ Foto (Claude Rendddd), berurutan:
+ - [ ] "Buka dengan" dari Explorer
+ 
+ Menu lain:
+-- [ ] Video (disarankan `media_kit`)
+-- [ ] Musik dan mini player di bar navigasi
++- [ ] Video (pakai `media_kit`, sama dengan Musik; lihat Titipan Claude rendzz
++      untuk agent Video)
++
++Musik (Claude rendzz), berurutan:
++- [ ] Mini player di bar navigasi, pemutaran lanjut saat berada di menu lain
++      (1.0.7; mengubah `app_shell.dart`, pengontrol dipindah ke sana)
++- [ ] Ingat lagu terakhir, posisi, volume, acak, dan ulang
++- [ ] Tampilan per album dan per artis; nomor trek dan sampul album
++- [ ] Antrean yang bisa diatur dan daftar putar
++- [ ] Tombol media di keyboard
+ 
+ Nanti:
+ - [ ] Google Foto: impor lewat Picker API dan backup. API resmi tidak
+@@ -138,6 +169,15 @@ Nanti:
+ - [ ] Zoom dekat memuat ulang area dengan resolusi penuh; kini foto dibatasi
+       sekitar 1,5x layar (usul Claude frendy)
+ - [ ] Muat ulang otomatis saat isi folder berubah (usul Claude frendy)
++- [ ] Musik: beberapa folder sekaligus (usul Claude rendzz)
++- [ ] Musik: urutan daftar bisa diganti (judul, artis, album, terbaru) (usul
++      Claude rendzz)
++- [ ] Musik: lirik berkas `.lrc` yang berdampingan dengan lagu (usul Claude
++      rendzz)
++- [ ] Musik: equalizer sederhana (usul Claude rendzz)
++- [ ] Satukan lokasi indeks (`%LOCALAPPDATA%\AvaraPlayer`) di `lib/core/`;
++      kini `photo_index.dart` dan `music_index.dart` masing-masing punya salinan
++      fungsinya (usul Claude rendzz)
+ 
+ ## Titipan antar AI
+ - 2026-11-28, Claude frendy untuk Claude Rendddd: 1.0.4 mengubah banyak file
+@@ -163,6 +203,35 @@ Nanti:
+   `photo_viewer.dart` hanya menyiapkan foto berikutnya, bukan dua arah.
+   `Surface` di `lib/core/app_theme.dart` kini punya `blur: false` untuk label
+   hover. Filter atau urutan foto tetap dilakukan di `groupPhotos`/`_regroup()`.
++- 2026-11-28, Claude rendzz untuk agent Video: Musik (1.0.6) memakai
++  `media_kit` (mesin libmpv). Video sebaiknya memakai paket yang sama supaya
++  satu mesin melayani dua menu. Yang perlu diketahui:
++  - `pubspec.yaml` sudah berisi `media_kit` dan
++    `media_kit_libs_windows_audio`. Untuk Video, **ganti**
++    `media_kit_libs_windows_audio` dengan `media_kit_libs_windows_video` (paket
++    video sudah mencakup audio; jangan memasang keduanya bersamaan) dan tambah
++    `media_kit_video` untuk menggambar gambar (`VideoController` dan widget
++    `Video`). Perubahan `pubspec.yaml` itu wajib dicatat di Catatan perubahan.
++  - Panggil `ensureMediaEngine()` dari `lib/core/media_engine.dart` sebelum
++    membuat `Player`. Aman dipanggil berulang; jangan memanggil
++    `MediaKit.ensureInitialized()` sendiri.
++  - Buat `Player` sendiri untuk Video; jangan memakai pemutar Musik. Pemutar
++    Musik dibuat saat lagu pertama diputar (`MediaKitEngine` di folder Musik).
++  - Pola yang bisa ditiru: pemindaian di isolate dengan hasil bertahap dan
++    indeks tersimpan (`music_scanner.dart`, `music_index.dart`); logika
++    pemutaran dipisah dari `media_kit` lewat antarmuka kecil
++    (`audio_engine.dart`) supaya bisa diuji tanpa pustaka native; posisi
++    pemutaran lewat `ValueNotifier` agar daftar tidak digambar ulang tiap
++    detik.
++  - Belum ada aturan bila Musik dan Video diputar bersamaan (dua `Player`
++    bersuara sekaligus). Tanyakan Frend sebelum membuat perilakunya.
++  - Android nanti: tiap platform butuh paket libs sendiri
++    (`media_kit_libs_android_audio` atau `_video`); ditangani saat Android
++    dikerjakan.
++- 2026-11-28, Claude rendzz untuk semua agen: 1.0.6 menambah
++  `Settings.musicFolder` dan `setMusicFolder` di `lib/core/settings.dart`, dan
++  `MusicPage` di `app_shell.dart` kini menerima `settings` dan `bottomInset`
++  seperti `PhotoPage`.
+ 
+ ## Catatan perubahan
+ - 2026-11-28, Claude Rendddd: kerangka awal, tema, menu Foto, tes, workflow, dokumen.
+@@ -184,3 +253,14 @@ Nanti:
+   `photo_gallery`, `photo_viewer`. Area bersama: `pubspec.yaml`,
+   `appVersion`, `main.dart` (batas `ImageCache`), dan `Surface` di
+   `app_theme.dart` (parameter `blur`). Tes baru di `test/widget_test.dart`.
++- 2026-11-28, Claude rendzz: Build 1.0.6, menu Musik. Folder Musik
++  (`lib/features/music/`): `track`, `play_queue`, `music_tags`,
++  `music_scanner`, `music_index`, `audio_engine`, `media_kit_engine`,
++  `music_controller`, `music_header`, `music_list`, `music_player_bar`,
++  `music_page`. Area bersama: `pubspec.yaml` (versi; paket `media_kit`,
++  `media_kit_libs_windows_audio`, `audio_metadata_reader`), `appVersion` di
++  `changelog_dialog.dart`, `settings.dart` (`musicFolder`), `app_shell.dart`
++  (argumen `MusicPage`), dan berkas baru `lib/core/media_engine.dart`
++  (`ensureMediaEngine`, dipakai bersama Musik dan Video). Tes baru di
++  `test/music_test.dart`. Indeks musik disimpan di `%LOCALAPPDATA%\AvaraPlayer`
++  (belum diuji di perangkat).
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index a4589eb..5ecc85a 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -1,5 +1,23 @@
+ # Changelog Avara Player
+ 
++## Build 1.0.6 (28 November 2026)
++
++Menu Musik sudah bisa dipakai.
++
++### Baru
++- Menu Musik: pilih folder musik (diingat), subfolder ikut dipindai di latar
++  belakang
++- Daftar lagu langsung tampil saat aplikasi dibuka; judul, artis, album, dan
++  lama lagu dibaca dari tag file, dan bila tidak ada tag dipakai nama file
++- Pencarian menurut judul, artis, atau album
++- Pemutar: putar/jeda, lagu sebelumnya/berikutnya, geser posisi, volume, acak,
++  dan ulangi semua lagu atau satu lagu
++- Format MP3, FLAC, WAV, M4A, AAC, OGG, dan OPUS
++- Tampilan daftar dan bar pemutar mengikuti tema Classic dan Glass
++
++### Diubah
++- Ukuran installer bertambah karena membawa mesin pemutar audio
++
+ ## Build 1.0.5 (28 November 2026)
+ 
+ Menu Foto lebih hemat memori dan tidak mudah tersendat.
+diff --git a/lib/core/app_shell.dart b/lib/core/app_shell.dart
+index 4a605f0..d6ae049 100644
+--- a/lib/core/app_shell.dart
++++ b/lib/core/app_shell.dart
+@@ -49,7 +49,10 @@ class _AppShellState extends State<AppShell> {
+           bottomInset: glass ? _dockSpace : 0,
+         ),
+         const VideoPage(),
+-        const MusicPage(),
++        MusicPage(
++          settings: widget.settings,
++          bottomInset: glass ? _dockSpace : 0,
++        ),
+       ],
+     );
+     final logo = Padding(
+diff --git a/lib/core/changelog_dialog.dart b/lib/core/changelog_dialog.dart
+index d0300d3..3a0d562 100644
+--- a/lib/core/changelog_dialog.dart
++++ b/lib/core/changelog_dialog.dart
+@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
+ import 'update_dialog.dart';
+ 
+ /// Harus sama dengan versi di pubspec.yaml dan CHANGELOG.md.
+-const appVersion = '1.0.5';
++const appVersion = '1.0.6';
+ 
+ Future<void> showChangelog(BuildContext context) {
+   final text = rootBundle.loadString('CHANGELOG.md');
+diff --git a/lib/core/media_engine.dart b/lib/core/media_engine.dart
+new file mode 100644
+index 0000000..e0e208f
+--- /dev/null
++++ b/lib/core/media_engine.dart
+@@ -0,0 +1,11 @@
++import 'package:media_kit/media_kit.dart';
++
++bool _ready = false;
++
++/// Menyiapkan mesin media (libmpv) sekali saja. Panggil sebelum membuat
++/// `Player`. Dipakai bersama oleh menu Musik dan menu Video.
++void ensureMediaEngine() {
++  if (_ready) return;
++  MediaKit.ensureInitialized();
++  _ready = true;
++}
+diff --git a/lib/core/settings.dart b/lib/core/settings.dart
+index c9eba6e..d4ef871 100644
+--- a/lib/core/settings.dart
++++ b/lib/core/settings.dart
+@@ -11,6 +11,7 @@ class Settings extends ChangeNotifier {
+ 
+   static const _styleKey = 'app.style';
+   static const _photoFolderKey = 'photo.folder';
++  static const _musicFolderKey = 'music.folder';
+ 
+   static Future<Settings> load() async =>
+       Settings._(await SharedPreferences.getInstance());
+@@ -30,4 +31,11 @@ class Settings extends ChangeNotifier {
+     await _prefs.setString(_photoFolderKey, path);
+     notifyListeners();
+   }
++
++  String? get musicFolder => _prefs.getString(_musicFolderKey);
++
++  Future<void> setMusicFolder(String path) async {
++    await _prefs.setString(_musicFolderKey, path);
++    notifyListeners();
++  }
+ }
+diff --git a/lib/features/music/audio_engine.dart b/lib/features/music/audio_engine.dart
+new file mode 100644
+index 0000000..48e26b3
+--- /dev/null
++++ b/lib/features/music/audio_engine.dart
+@@ -0,0 +1,20 @@
++/// Pemutar audio yang dibutuhkan menu Musik. Dipisah dari `media_kit` agar
++/// logika pemutaran bisa diuji tanpa pustaka native.
++abstract class AudioEngine {
++  Stream<bool> get playing;
++  Stream<Duration> get position;
++  Stream<Duration> get duration;
++
++  /// Bernilai `true` ketika file yang diputar sampai habis.
++  Stream<bool> get completed;
++
++  /// Membuka file lalu langsung memutarnya.
++  Future<void> open(String path);
++  Future<void> play();
++  Future<void> pause();
++  Future<void> seek(Duration position);
++
++  /// Volume 0.0 sampai 1.0.
++  Future<void> setVolume(double volume);
++  Future<void> dispose();
++}
+diff --git a/lib/features/music/media_kit_engine.dart b/lib/features/music/media_kit_engine.dart
+new file mode 100644
+index 0000000..93f77fc
+--- /dev/null
++++ b/lib/features/music/media_kit_engine.dart
+@@ -0,0 +1,50 @@
++import 'dart:math';
++
++import 'package:media_kit/media_kit.dart';
++
++import '../../core/media_engine.dart';
++import 'audio_engine.dart';
++
++/// [AudioEngine] di atas `media_kit` (libmpv). Satu `Player` per objek;
++/// dibuat hanya saat lagu pertama diputar.
++class MediaKitEngine implements AudioEngine {
++  MediaKitEngine() : _player = _create();
++
++  final Player _player;
++
++  static Player _create() {
++    ensureMediaEngine();
++    return Player();
++  }
++
++  @override
++  Stream<bool> get playing => _player.stream.playing;
++
++  @override
++  Stream<Duration> get position => _player.stream.position;
++
++  @override
++  Stream<Duration> get duration => _player.stream.duration;
++
++  @override
++  Stream<bool> get completed => _player.stream.completed;
++
++  @override
++  Future<void> open(String path) => _player.open(Media(path), play: true);
++
++  @override
++  Future<void> play() => _player.play();
++
++  @override
++  Future<void> pause() => _player.pause();
++
++  @override
++  Future<void> seek(Duration position) => _player.seek(position);
++
++  @override
++  Future<void> setVolume(double volume) =>
++      _player.setVolume(max(0.0, min(100.0, volume * 100)));
++
++  @override
++  Future<void> dispose() => _player.dispose();
++}
+diff --git a/lib/features/music/music_controller.dart b/lib/features/music/music_controller.dart
+new file mode 100644
+index 0000000..4103d2e
+--- /dev/null
++++ b/lib/features/music/music_controller.dart
+@@ -0,0 +1,197 @@
++import 'dart:async';
++import 'dart:math';
++
++import 'package:flutter/foundation.dart';
++
++import 'audio_engine.dart';
++import 'play_queue.dart';
++import 'track.dart';
++
++/// Mengatur pemutaran: lagu yang sedang diputar, antrean, acak, ulang, dan
++/// volume. Pemutar sebenarnya baru dibuat saat lagu pertama diputar.
++///
++/// Posisi dan lama lagu ada di [position] dan [duration] (bukan lewat
++/// `notifyListeners`) supaya daftar lagu tidak digambar ulang setiap detik.
++class MusicController extends ChangeNotifier {
++  MusicController({
++    required AudioEngine Function() engineFactory,
++    Random? random,
++  })  : _factory = engineFactory,
++        _random = random;
++
++  final AudioEngine Function() _factory;
++  final Random? _random;
++  final _queue = PlayQueue();
++  final _subs = <StreamSubscription<dynamic>>[];
++
++  AudioEngine? _engine;
++  Track? _current;
++  bool _playing = false;
++  bool _ended = false;
++  bool _disposed = false;
++  double _volume = 0.8;
++  String? _error;
++
++  final position = ValueNotifier<Duration>(Duration.zero);
++  final duration = ValueNotifier<Duration>(Duration.zero);
++
++  Track? get current => _current;
++  bool get playing => _playing;
++  double get volume => _volume;
++  bool get shuffle => _queue.shuffle;
++  RepeatMode get repeat => _queue.repeat;
++
++  /// Pesan kesalahan terakhir, atau `null`.
++  String? get error => _error;
++
++  void _notify() {
++    if (!_disposed) notifyListeners();
++  }
++
++  AudioEngine? _ensureEngine() {
++    final existing = _engine;
++    if (existing != null) return existing;
++    try {
++      final engine = _factory();
++      _engine = engine;
++      _subs
++        ..add(engine.playing.listen((value) {
++          if (_disposed) return;
++          _playing = value;
++          if (value) _ended = false;
++          _notify();
++        }))
++        ..add(engine.position.listen((value) {
++          if (!_disposed) position.value = value;
++        }))
++        ..add(engine.duration.listen((value) {
++          // Lama dari pemutar lebih tepat daripada dari tag; 0 diabaikan.
++          if (!_disposed && value > Duration.zero) duration.value = value;
++        }))
++        ..add(engine.completed.listen((done) {
++          if (!_disposed && done) unawaited(_onCompleted());
++        }));
++      unawaited(_guard(() => engine.setVolume(_volume)));
++      return engine;
++    } catch (_) {
++      _error = 'Pemutar tidak bisa dimulai.';
++      _notify();
++      return null;
++    }
++  }
++
++  Future<void> _guard(Future<void> Function() action) async {
++    try {
++      await action();
++    } catch (_) {
++      // Kegagalan satu perintah tidak boleh mematikan aplikasi.
++    }
++  }
++
++  /// Memutar [tracks] mulai dari [index]. Daftar itu menjadi antrean.
++  Future<void> playList(List<Track> tracks, int index) async {
++    _queue.load(tracks, index, random: _random);
++    await _playCurrent();
++  }
++
++  Future<void> _playCurrent() async {
++    final track = _queue.current;
++    if (_disposed || track == null) return;
++    final engine = _ensureEngine();
++    if (engine == null) return;
++    _current = track;
++    _error = null;
++    _ended = false;
++    position.value = Duration.zero;
++    duration.value = Duration(milliseconds: track.durationMs);
++    _notify();
++    try {
++      await engine.open(track.path);
++    } catch (_) {
++      if (_disposed) return;
++      _playing = false;
++      _error = 'Lagu tidak bisa diputar.';
++      _notify();
++    }
++  }
++
++  Future<void> _onCompleted() async {
++    if (_queue.next(auto: true) == null) {
++      _ended = true;
++      _playing = false;
++      _notify();
++      return;
++    }
++    await _playCurrent();
++  }
++
++  Future<void> togglePlay() async {
++    final engine = _engine;
++    if (engine == null || _current == null) return;
++    if (_ended) {
++      await _playCurrent();
++    } else if (_playing) {
++      await _guard(engine.pause);
++    } else {
++      await _guard(engine.play);
++    }
++  }
++
++  Future<void> next() async {
++    if (_queue.next() != null) await _playCurrent();
++  }
++
++  /// Bila lagu sudah berjalan lebih dari 3 detik, kembali ke awal lagu itu;
++  /// selain itu ke lagu sebelumnya.
++  Future<void> previous() async {
++    if (_current == null) return;
++    if (position.value > const Duration(seconds: 3)) {
++      await seek(Duration.zero);
++      return;
++    }
++    if (_queue.previous() != null) await _playCurrent();
++  }
++
++  Future<void> seek(Duration target) async {
++    final engine = _engine;
++    if (engine == null || _current == null) return;
++    if (_disposed) return;
++    position.value = target;
++    await _guard(() => engine.seek(target));
++  }
++
++  void setVolume(double value) {
++    _volume = max(0.0, min(1.0, value));
++    _notify();
++    final engine = _engine;
++    if (engine != null) unawaited(_guard(() => engine.setVolume(_volume)));
++  }
++
++  void toggleShuffle() {
++    _queue.setShuffle(!_queue.shuffle, random: _random);
++    _notify();
++  }
++
++  /// Mati, lalu semua lagu, lalu satu lagu.
++  void cycleRepeat() {
++    _queue.repeat = switch (_queue.repeat) {
++      RepeatMode.off => RepeatMode.all,
++      RepeatMode.all => RepeatMode.one,
++      RepeatMode.one => RepeatMode.off,
++    };
++    _notify();
++  }
++
++  @override
++  void dispose() {
++    _disposed = true;
++    for (final sub in _subs) {
++      unawaited(sub.cancel());
++    }
++    final engine = _engine;
++    if (engine != null) unawaited(_guard(engine.dispose));
++    position.dispose();
++    duration.dispose();
++    super.dispose();
++  }
++}
+diff --git a/lib/features/music/music_header.dart b/lib/features/music/music_header.dart
+new file mode 100644
+index 0000000..61c3228
+--- /dev/null
++++ b/lib/features/music/music_header.dart
+@@ -0,0 +1,205 @@
++import 'package:flutter/material.dart';
++
++import '../../core/app_theme.dart';
++
++/// Judul dan kontrol menu Musik. Bentuknya mengikuti tema.
++class MusicHeader extends StatefulWidget {
++  const MusicHeader({
++    super.key,
++    required this.count,
++    required this.search,
++    required this.onSearch,
++    required this.onPickFolder,
++    required this.onRefresh,
++    this.busy = false,
++  });
++
++  /// Jumlah lagu yang tampil; `null` bila belum ada daftar.
++  final int? count;
++  final TextEditingController search;
++  final ValueChanged<String> onSearch;
++  final VoidCallback onPickFolder;
++  final VoidCallback? onRefresh;
++
++  /// Menampilkan penanda kecil selagi folder dipindai di belakang.
++  final bool busy;
++
++  @override
++  State<MusicHeader> createState() => _MusicHeaderState();
++}
++
++class _MusicHeaderState extends State<MusicHeader> {
++  bool _searching = false;
++
++  /// `1234` menjadi `1.234`.
++  static String _number(int value) => value.toString().replaceAllMapped(
++        RegExp(r'\B(?=(\d{3})+(?!\d))'),
++        (_) => '.',
++      );
++
++  Widget _searchField({bool autofocus = false}) {
++    final tokens = context.tokens;
++    final border = OutlineInputBorder(
++      borderRadius: BorderRadius.circular(tokens.controlRadius),
++      borderSide: BorderSide.none,
++    );
++    return TextField(
++      controller: widget.search,
++      autofocus: autofocus,
++      onChanged: widget.onSearch,
++      style: const TextStyle(fontSize: 14),
++      decoration: InputDecoration(
++        hintText: 'Cari judul, artis, album',
++        isDense: true,
++        filled: !tokens.isGlass,
++        fillColor: const Color(0xFF1C1C20),
++        contentPadding:
++            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
++        border: border,
++        enabledBorder: border,
++        focusedBorder: border,
++      ),
++    );
++  }
++
++  Widget _button(IconData icon, String tooltip, VoidCallback? onPressed) {
++    return Surface(
++      padding: EdgeInsets.zero,
++      child: IconButton(
++        tooltip: tooltip,
++        constraints: const BoxConstraints.tightFor(width: 46, height: 46),
++        icon: Icon(icon, size: 20),
++        onPressed: onPressed,
++      ),
++    );
++  }
++
++  void _closeSearch() {
++    widget.search.clear();
++    widget.onSearch('');
++    setState(() => _searching = false);
++  }
++
++  Widget _title(bool glass) {
++    final count = widget.count;
++    final subtitle = count == null ? null : '${_number(count)} lagu';
++    if (glass) {
++      return Column(
++        mainAxisSize: MainAxisSize.min,
++        crossAxisAlignment: CrossAxisAlignment.start,
++        children: [
++          const Text(
++            'Musik',
++            maxLines: 1,
++            style: TextStyle(
++              fontSize: 44,
++              height: 1.1,
++              letterSpacing: -1,
++              fontWeight: FontWeight.w800,
++            ),
++          ),
++          if (subtitle != null)
++            Text(
++              subtitle,
++              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
++            ),
++        ],
++      );
++    }
++    return Row(
++      crossAxisAlignment: CrossAxisAlignment.baseline,
++      textBaseline: TextBaseline.alphabetic,
++      children: [
++        const Text(
++          'Musik',
++          maxLines: 1,
++          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
++        ),
++        if (subtitle != null) ...[
++          const SizedBox(width: 12),
++          Flexible(
++            child: Text(
++              subtitle,
++              maxLines: 1,
++              overflow: TextOverflow.ellipsis,
++              style: const TextStyle(fontSize: 13, color: Color(0xFFA6A6AD)),
++            ),
++          ),
++        ],
++      ],
++    );
++  }
++
++  @override
++  Widget build(BuildContext context) {
++    final glass = context.tokens.isGlass;
++    final showField = glass && (_searching || widget.search.text.isNotEmpty);
++
++    return Padding(
++      padding: glass
++          ? const EdgeInsets.fromLTRB(24, 20, 20, 8)
++          : const EdgeInsets.symmetric(horizontal: 32, vertical: 18),
++      child: Row(
++        crossAxisAlignment:
++            glass ? CrossAxisAlignment.start : CrossAxisAlignment.center,
++        children: [
++          Expanded(child: _title(glass)),
++          const SizedBox(width: 12),
++          if (widget.busy) ...[
++            const Tooltip(
++              message: 'Memindai folder',
++              child: SizedBox(
++                width: 46,
++                height: 46,
++                child: Center(
++                  child: SizedBox(
++                    width: 18,
++                    height: 18,
++                    child: CircularProgressIndicator(strokeWidth: 2),
++                  ),
++                ),
++              ),
++            ),
++            const SizedBox(width: 4),
++          ],
++          if (!glass) ...[
++            SizedBox(width: 240, child: _searchField()),
++            const SizedBox(width: 8),
++          ] else if (showField) ...[
++            SizedBox(
++              width: 300,
++              child: Surface(
++                padding: EdgeInsets.zero,
++                child: Row(
++                  children: [
++                    Expanded(child: _searchField(autofocus: true)),
++                    IconButton(
++                      tooltip: 'Tutup pencarian',
++                      icon: const Icon(Icons.close, size: 18),
++                      onPressed: _closeSearch,
++                    ),
++                  ],
++                ),
++              ),
++            ),
++            const SizedBox(width: 8),
++          ] else ...[
++            _button(
++              Icons.search,
++              'Cari',
++              () => setState(() => _searching = true),
++            ),
++            const SizedBox(width: 8),
++          ],
++          _button(Icons.refresh, 'Muat ulang', widget.onRefresh),
++          const SizedBox(width: 8),
++          _button(
++            Icons.folder_open_outlined,
++            'Pilih folder',
++            widget.onPickFolder,
++          ),
++        ],
++      ),
++    );
++  }
++}
+diff --git a/lib/features/music/music_index.dart b/lib/features/music/music_index.dart
+new file mode 100644
+index 0000000..fca2721
+--- /dev/null
++++ b/lib/features/music/music_index.dart
+@@ -0,0 +1,112 @@
++import 'dart:convert';
++import 'dart:io';
++import 'dart:isolate';
++
++import 'package:crypto/crypto.dart';
++
++import 'track.dart';
++
++const _indexVersion = 1;
++
++/// Daftar lagu terakhir yang diketahui untuk satu folder, disimpan di
++/// perangkat agar daftar langsung tampil saat aplikasi dibuka dan tag tidak
++/// perlu dibaca ulang. Pemindaian tetap berjalan di belakang untuk
++/// memperbaruinya.
++///
++/// Semua kegagalan dianggap "tidak ada indeks". Aplikasi tidak boleh mati
++/// karenanya.
++class MusicIndex {
++  const MusicIndex(this.directory);
++
++  /// Folder penyimpanan di perangkat ini, atau `null` bila tidak ditemukan.
++  factory MusicIndex.standard() => MusicIndex(_defaultDirectory());
++
++  final Directory? directory;
++
++  static Directory? _defaultDirectory() {
++    final env = Platform.environment;
++    final local = env['LOCALAPPDATA'];
++    if (local != null && local.isNotEmpty) {
++      return Directory('$local${Platform.pathSeparator}AvaraPlayer');
++    }
++    final home = env['HOME'];
++    if (home != null && home.isNotEmpty) {
++      return Directory('$home/.cache/avara_player');
++    }
++    return null;
++  }
++
++  String? _filePath(String root) {
++    final dir = directory;
++    if (dir == null) return null;
++    final key = sha256.convert(utf8.encode(root)).toString().substring(0, 24);
++    return '${dir.path}${Platform.pathSeparator}musik_$key.json';
++  }
++
++  /// Membaca indeks untuk [root]. `null` bila belum ada atau tidak terbaca.
++  Future<List<Track>?> load(String root) async {
++    final path = _filePath(root);
++    if (path == null) return null;
++    try {
++      final flat =
++          await Isolate.run<List<Object>?>(() => _readFlat(path, root));
++      return flat == null ? null : decodeTracks(flat);
++    } catch (_) {
++      return null;
++    }
++  }
++
++  /// Menyimpan indeks untuk [root]. Gagal menyimpan tidak dilaporkan.
++  Future<void> save(String root, List<Track> tracks) async {
++    final dir = directory;
++    final path = _filePath(root);
++    if (dir == null || path == null) return;
++    final flat = encodeTracks(tracks);
++    final dirPath = dir.path;
++    try {
++      await Isolate.run<void>(() => _writeFlat(dirPath, path, root, flat));
++    } catch (_) {
++      // Indeks hanya mempercepat; boleh dilewati.
++    }
++  }
++}
++
++List<Object>? _readFlat(String path, String root) {
++  final file = File(path);
++  if (!file.existsSync()) return null;
++  final data = jsonDecode(file.readAsStringSync());
++  if (data is! Map || data['v'] != _indexVersion || data['root'] != root) {
++    return null;
++  }
++  final items = data['items'];
++  if (items is! List) return null;
++  final flat = <Object>[];
++  for (final item in items) {
++    if (item is! List || item.length != trackFields) continue;
++    if (item[0] is String &&
++        item[1] is int &&
++        item[2] is int &&
++        item[3] is String &&
++        item[4] is String &&
++        item[5] is String &&
++        item[6] is int) {
++      flat.addAll(item.cast<Object>());
++    }
++  }
++  return flat;
++}
++
++void _writeFlat(String dirPath, String path, String root, List<Object> flat) {
++  Directory(dirPath).createSync(recursive: true);
++  final items = <List<Object>>[
++    for (var i = 0; i + trackFields <= flat.length; i += trackFields)
++      flat.sublist(i, i + trackFields),
++  ];
++  // Tulis ke file sementara lalu ganti, agar file lama tidak rusak bila
++  // aplikasi tertutup di tengah penulisan.
++  final temp = File('$path.tmp');
++  temp.writeAsStringSync(
++    jsonEncode({'v': _indexVersion, 'root': root, 'items': items}),
++  );
++  temp.renameSync(path);
++}
+diff --git a/lib/features/music/music_list.dart b/lib/features/music/music_list.dart
+new file mode 100644
+index 0000000..d0dc7a5
+--- /dev/null
++++ b/lib/features/music/music_list.dart
+@@ -0,0 +1,156 @@
++import 'package:flutter/material.dart';
++
++import '../../core/app_theme.dart';
++import 'music_controller.dart';
++import 'track.dart';
++
++/// Daftar lagu. Baris bertinggi tetap supaya gulir tetap ringan pada koleksi
++/// besar.
++class TrackList extends StatelessWidget {
++  const TrackList({
++    super.key,
++    required this.tracks,
++    required this.controller,
++    required this.scroll,
++    required this.onPlay,
++  });
++
++  final List<Track> tracks;
++  final MusicController controller;
++  final ScrollController scroll;
++  final void Function(int index) onPlay;
++
++  static const rowHeight = 56.0;
++
++  @override
++  Widget build(BuildContext context) {
++    final glass = context.tokens.isGlass;
++    return Material(
++      type: MaterialType.transparency,
++      child: LayoutBuilder(
++        builder: (context, constraints) {
++          final showAlbum = constraints.maxWidth >= 760;
++          return ListenableBuilder(
++            listenable: controller,
++            builder: (context, _) {
++              final currentPath = controller.current?.path;
++              return ListView.builder(
++                controller: scroll,
++                itemExtent: rowHeight,
++                padding: EdgeInsets.symmetric(horizontal: glass ? 16 : 24),
++                itemCount: tracks.length,
++                itemBuilder: (context, index) => _TrackRow(
++                  track: tracks[index],
++                  number: index + 1,
++                  selected: tracks[index].path == currentPath,
++                  playing: controller.playing,
++                  showAlbum: showAlbum,
++                  onTap: () => onPlay(index),
++                ),
++              );
++            },
++          );
++        },
++      ),
++    );
++  }
++}
++
++class _TrackRow extends StatelessWidget {
++  const _TrackRow({
++    required this.track,
++    required this.number,
++    required this.selected,
++    required this.playing,
++    required this.showAlbum,
++    required this.onTap,
++  });
++
++  final Track track;
++  final int number;
++  final bool selected;
++  final bool playing;
++  final bool showAlbum;
++  final VoidCallback onTap;
++
++  @override
++  Widget build(BuildContext context) {
++    const dim = Color(0xFFA6A6AD);
++    return InkWell(
++      borderRadius: BorderRadius.circular(8),
++      onTap: onTap,
++      child: Padding(
++        padding: const EdgeInsets.symmetric(horizontal: 8),
++        child: Row(
++          children: [
++            SizedBox(
++              width: 40,
++              child: Center(
++                child: selected
++                    ? Icon(
++                        playing ? Icons.graphic_eq : Icons.music_note,
++                        size: 18,
++                        color: accentColor,
++                      )
++                    : Text(
++                        '$number',
++                        style:
++                            const TextStyle(fontSize: 13, color: Colors.white38),
++                      ),
++              ),
++            ),
++            const SizedBox(width: 8),
++            Expanded(
++              flex: 5,
++              child: Column(
++                mainAxisAlignment: MainAxisAlignment.center,
++                crossAxisAlignment: CrossAxisAlignment.start,
++                children: [
++                  Text(
++                    track.title,
++                    maxLines: 1,
++                    overflow: TextOverflow.ellipsis,
++                    style: TextStyle(
++                      fontSize: 14,
++                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
++                      color: selected ? accentColor : null,
++                    ),
++                  ),
++                  if (track.artist.isNotEmpty)
++                    Text(
++                      track.artist,
++                      maxLines: 1,
++                      overflow: TextOverflow.ellipsis,
++                      style: const TextStyle(fontSize: 12, color: dim),
++                    ),
++                ],
++              ),
++            ),
++            if (showAlbum) ...[
++              const SizedBox(width: 16),
++              Expanded(
++                flex: 3,
++                child: Text(
++                  track.album,
++                  maxLines: 1,
++                  overflow: TextOverflow.ellipsis,
++                  style: const TextStyle(fontSize: 13, color: dim),
++                ),
++              ),
++            ],
++            SizedBox(
++              width: 64,
++              child: Text(
++                track.durationMs > 0
++                    ? formatDuration(Duration(milliseconds: track.durationMs))
++                    : '',
++                textAlign: TextAlign.end,
++                style: const TextStyle(fontSize: 13, color: dim),
++              ),
++            ),
++          ],
++        ),
++      ),
++    );
++  }
++}
+diff --git a/lib/features/music/music_page.dart b/lib/features/music/music_page.dart
+index 80d821e..9351dfa 100644
+--- a/lib/features/music/music_page.dart
++++ b/lib/features/music/music_page.dart
+@@ -1,10 +1,308 @@
++import 'dart:async';
++import 'dart:collection';
++
++import 'package:file_selector/file_selector.dart';
+ import 'package:flutter/material.dart';
+ 
+-/// Tempat sementara. Lihat AGENTS.md sebelum mengerjakan menu Musik.
+-class MusicPage extends StatelessWidget {
+-  const MusicPage({super.key});
++import '../../core/settings.dart';
++import 'audio_engine.dart';
++import 'media_kit_engine.dart';
++import 'music_controller.dart';
++import 'music_header.dart';
++import 'music_index.dart';
++import 'music_list.dart';
++import 'music_player_bar.dart';
++import 'music_scanner.dart';
++import 'track.dart';
++
++class MusicPage extends StatefulWidget {
++  const MusicPage({
++    super.key,
++    required this.settings,
++    required this.bottomInset,
++    this.engineFactory,
++  });
++
++  final Settings settings;
++
++  /// Ruang di bawah halaman agar tidak tertutup dock pada tema Glass.
++  final double bottomInset;
++
++  /// Untuk pengujian. Bawaannya pemutar `media_kit`.
++  final AudioEngine Function()? engineFactory;
++
++  @override
++  State<MusicPage> createState() => _MusicPageState();
++}
++
++class _MusicPageState extends State<MusicPage> {
++  /// Lagu yang sedang tampil, selalu urut menurut [compareTracks].
++  SplayTreeSet<Track> _sorted = SplayTreeSet(compareTracks);
++  List<Track> _visible = const [];
++  String _query = '';
++  String? _message;
++  bool _scanning = false;
++  int _scanId = 0;
++  StreamSubscription<MusicScanBatch>? _scanSub;
++  Timer? _searchTimer;
++  late final MusicController _controller;
++  final _index = MusicIndex.standard();
++  final _search = TextEditingController();
++  final _scroll = ScrollController();
++
++  /// Jeda setelah berhenti mengetik sebelum pencarian dijalankan.
++  static const _searchDelay = Duration(milliseconds: 200);
++
++  /// Jarak minimum antar pembaruan layar selagi pemindaian berjalan.
++  static const _scanRefreshMillis = 400;
+ 
+   @override
+-  Widget build(BuildContext context) =>
+-      const Center(child: Text('Menu Musik belum dikerjakan.'));
++  void initState() {
++    super.initState();
++    _controller = MusicController(
++      engineFactory: widget.engineFactory ?? MediaKitEngine.new,
++    );
++    final folder = widget.settings.musicFolder;
++    if (folder != null) _scan(folder, useIndex: true);
++  }
++
++  @override
++  void dispose() {
++    unawaited(_scanSub?.cancel());
++    _searchTimer?.cancel();
++    _search.dispose();
++    _scroll.dispose();
++    _controller.dispose();
++    super.dispose();
++  }
++
++  void _toTop() {
++    if (_scroll.hasClients) _scroll.jumpTo(0);
++  }
++
++  /// Dihitung hanya saat lagu atau kata kunci berubah, bukan di setiap build.
++  void _regroup() {
++    _visible = filterTracks(_sorted, _query);
++  }
++
++  void _onSearch(String value) {
++    _searchTimer?.cancel();
++    _searchTimer = Timer(_searchDelay, () {
++      if (!mounted) return;
++      _toTop();
++      setState(() {
++        _query = value;
++        _regroup();
++      });
++    });
++  }
++
++  Future<void> _pickFolder() async {
++    try {
++      final folder = await getDirectoryPath(confirmButtonText: 'Pilih folder');
++      if (folder == null || !mounted) return;
++      await widget.settings.setMusicFolder(folder);
++      if (mounted) await _scan(folder, useIndex: true);
++    } catch (_) {
++      if (!mounted) return;
++      ScaffoldMessenger.of(context).showSnackBar(
++        const SnackBar(content: Text('Folder tidak bisa dibuka. Coba lagi.')),
++      );
++    }
++  }
++
++  /// Memindai [folder]. Dengan [keep], daftar yang sedang tampil dipertahankan
++  /// sampai pemindaian selesai (untuk muat ulang). Dengan [useIndex], daftar
++  /// tersimpan dari pemindaian sebelumnya ditampilkan lebih dulu.
++  Future<void> _scan(
++    String folder, {
++    bool keep = false,
++    bool useIndex = false,
++  }) async {
++    final id = ++_scanId;
++    unawaited(_scanSub?.cancel());
++    _scanSub = null;
++    if (!keep) _toTop();
++    setState(() {
++      _scanning = true;
++      _message = null;
++      if (!keep) {
++        _sorted = SplayTreeSet(compareTracks);
++        _regroup();
++      }
++    });
++
++    if (useIndex) {
++      final saved = await _index.load(folder);
++      if (!mounted || id != _scanId) return;
++      if (saved != null && saved.isNotEmpty) {
++        final sorted = SplayTreeSet<Track>(compareTracks)..addAll(saved);
++        setState(() {
++          _sorted = sorted;
++          _regroup();
++        });
++      }
++    }
++    _listen(folder, id, keep: keep);
++  }
++
++  void _listen(String folder, int id, {required bool keep}) {
++    final fresh = <Track>[];
++    // Tanpa lagu yang sudah tampil, hasil ditampilkan bertahap; bila tidak,
++    // daftar lama diganti sekaligus di akhir agar layar tidak berkedip.
++    final hadBefore = _sorted.isNotEmpty;
++    final progressive = !hadBefore;
++    final clock = Stopwatch()..start();
++
++    _scanSub = scanMusicStream(folder, known: encodeTracks(_sorted)).listen(
++      (batch) {
++        if (!mounted || id != _scanId) return;
++        fresh.addAll(batch.tracks);
++        if (progressive) _sorted.addAll(batch.tracks);
++        if (batch.done) {
++          _finishScan(
++            folder,
++            fresh,
++            batch.skippedFolders,
++            id,
++            progressive: progressive,
++          );
++        } else if (progressive &&
++            clock.elapsedMilliseconds >= _scanRefreshMillis) {
++          clock.reset();
++          setState(_regroup);
++        }
++      },
++      onError: (Object error) {
++        if (!mounted || id != _scanId) return;
++        final keepOld = keep && hadBefore;
++        setState(() {
++          _scanning = false;
++          if (!keepOld) {
++            _sorted = SplayTreeSet(compareTracks);
++            _regroup();
++            _message = 'Folder tidak bisa dibuka. Pilih folder lain.';
++          }
++        });
++        if (keepOld) {
++          ScaffoldMessenger.of(context).showSnackBar(
++            const SnackBar(
++              content: Text(
++                'Folder tidak bisa dibaca. Daftar lama tetap ditampilkan.',
++              ),
++            ),
++          );
++        }
++      },
++    );
++  }
++
++  void _finishScan(
++    String folder,
++    List<Track> fresh,
++    int skipped,
++    int id, {
++    required bool progressive,
++  }) {
++    // Saat bertahap, daftar sudah berisi semua hasil. Saat memakai indeks,
++    // daftar lama diganti sekali di akhir agar tidak ada path ganda.
++    final sorted = progressive
++        ? null
++        : (SplayTreeSet<Track>(compareTracks)..addAll(fresh));
++    setState(() {
++      if (sorted != null) _sorted = sorted;
++      _regroup();
++      _scanning = false;
++      if (fresh.isEmpty) {
++        _message = skipped > 0
++            ? 'Tidak ada lagu yang bisa dibaca. Cek izin folder.'
++            : 'Belum ada lagu di folder ini.';
++      }
++    });
++    // Jangan timpa indeks yang masih berguna dengan hasil kosong.
++    if (fresh.isEmpty && skipped > 0) return;
++    WidgetsBinding.instance.addPostFrameCallback((_) {
++      if (!mounted || id != _scanId) return;
++      unawaited(_index.save(folder, fresh));
++    });
++  }
++
++  Widget _emptyState(String text, {bool offerPicker = false}) {
++    return Center(
++      child: Column(
++        mainAxisSize: MainAxisSize.min,
++        children: [
++          const Icon(
++            Icons.library_music_outlined,
++            size: 48,
++            color: Colors.white54,
++          ),
++          const SizedBox(height: 16),
++          Text(text, textAlign: TextAlign.center),
++          if (offerPicker) ...[
++            const SizedBox(height: 20),
++            FilledButton(
++              onPressed: _pickFolder,
++              child: const Text('Pilih folder'),
++            ),
++          ],
++        ],
++      ),
++    );
++  }
++
++  Widget? _status() {
++    if (_scanning && _sorted.isEmpty) {
++      return const Center(child: CircularProgressIndicator());
++    }
++    if (widget.settings.musicFolder == null) {
++      return _emptyState(
++        'Pilih folder untuk memutar musikmu.',
++        offerPicker: true,
++      );
++    }
++    final message = _message;
++    if (message != null) return _emptyState(message, offerPicker: true);
++    if (_visible.isEmpty) return _emptyState('Tidak ada lagu yang cocok.');
++    return null;
++  }
++
++  @override
++  Widget build(BuildContext context) {
++    final folder = widget.settings.musicFolder;
++    final status = _status();
++
++    return Column(
++      children: [
++        MusicHeader(
++          count: folder == null || _sorted.isEmpty ? null : _visible.length,
++          search: _search,
++          onSearch: _onSearch,
++          onPickFolder: _pickFolder,
++          onRefresh: folder == null || _scanning
++              ? null
++              : () => _scan(folder, keep: true),
++          busy: _scanning && _sorted.isNotEmpty,
++        ),
++        Expanded(
++          child: status ??
++              TrackList(
++                tracks: _visible,
++                controller: _controller,
++                scroll: _scroll,
++                onPlay: (index) => _controller.playList(_visible, index),
++              ),
++        ),
++        ListenableBuilder(
++          listenable: _controller,
++          builder: (context, _) => _controller.current == null
++              ? SizedBox(height: widget.bottomInset)
++              : MusicPlayerBar(
++                  controller: _controller,
++                  bottomInset: widget.bottomInset,
++                ),
++        ),
++      ],
++    );
++  }
+ }
+diff --git a/lib/features/music/music_player_bar.dart b/lib/features/music/music_player_bar.dart
+new file mode 100644
+index 0000000..61475da
+--- /dev/null
++++ b/lib/features/music/music_player_bar.dart
+@@ -0,0 +1,293 @@
++import 'dart:math';
++
++import 'package:flutter/material.dart';
++
++import '../../core/app_theme.dart';
++import 'music_controller.dart';
++import 'play_queue.dart';
++import 'track.dart';
++
++/// Bar pemutar di bawah daftar lagu. Classic: bar datar selebar jendela.
++/// Glass: kartu kaca melayang di atas dock.
++class MusicPlayerBar extends StatelessWidget {
++  const MusicPlayerBar({
++    super.key,
++    required this.controller,
++    required this.bottomInset,
++  });
++
++  final MusicController controller;
++
++  /// Ruang di bawah bar agar tidak tertutup dock pada tema Glass.
++  final double bottomInset;
++
++  @override
++  Widget build(BuildContext context) {
++    final glass = context.tokens.isGlass;
++    final body = ListenableBuilder(
++      listenable: controller,
++      builder: (context, _) => LayoutBuilder(
++        builder: (context, constraints) => _Body(
++          controller: controller,
++          showVolume: constraints.maxWidth >= 720,
++        ),
++      ),
++    );
++    if (!glass) {
++      return Container(
++        width: double.infinity,
++        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 10),
++        decoration: const BoxDecoration(
++          color: Color(0xFF1C1C20),
++          border: Border(top: BorderSide(color: Colors.white10)),
++        ),
++        child: body,
++      );
++    }
++    return Padding(
++      padding: EdgeInsets.fromLTRB(20, 0, 20, bottomInset),
++      child: Center(
++        child: ConstrainedBox(
++          constraints: const BoxConstraints(maxWidth: 820),
++          // Tanpa blur: bar ini tidak berada di atas daftar dan sering
++          // berubah (posisi lagu).
++          child: Surface(
++            blur: false,
++            padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 10),
++            child: body,
++          ),
++        ),
++      ),
++    );
++  }
++}
++
++class _Body extends StatelessWidget {
++  const _Body({required this.controller, required this.showVolume});
++
++  final MusicController controller;
++  final bool showVolume;
++
++  @override
++  Widget build(BuildContext context) {
++    final track = controller.current;
++    const dim = Color(0xFFA6A6AD);
++    final subtitle = [
++      if (track != null && track.artist.isNotEmpty) track.artist,
++      if (track != null && track.album.isNotEmpty) track.album,
++    ].join(' · ');
++    final error = controller.error;
++
++    return Column(
++      mainAxisSize: MainAxisSize.min,
++      children: [
++        Row(
++          children: [
++            Expanded(
++              flex: 3,
++              child: Column(
++                crossAxisAlignment: CrossAxisAlignment.start,
++                children: [
++                  Text(
++                    track?.title ?? '',
++                    maxLines: 1,
++                    overflow: TextOverflow.ellipsis,
++                    style: const TextStyle(
++                      fontSize: 14,
++                      fontWeight: FontWeight.w700,
++                    ),
++                  ),
++                  Text(
++                    error ?? subtitle,
++                    maxLines: 1,
++                    overflow: TextOverflow.ellipsis,
++                    style: TextStyle(
++                      fontSize: 12,
++                      color: error == null ? dim : Colors.redAccent,
++                    ),
++                  ),
++                ],
++              ),
++            ),
++            _Controls(controller: controller),
++            Expanded(
++              flex: 3,
++              child: showVolume
++                  ? Align(
++                      alignment: Alignment.centerRight,
++                      child: _Volume(controller: controller),
++                    )
++                  : const SizedBox.shrink(),
++            ),
++          ],
++        ),
++        _SeekBar(controller: controller),
++      ],
++    );
++  }
++}
++
++class _Controls extends StatelessWidget {
++  const _Controls({required this.controller});
++
++  final MusicController controller;
++
++  @override
++  Widget build(BuildContext context) {
++    const off = Colors.white54;
++    final repeat = controller.repeat;
++    return Row(
++      mainAxisSize: MainAxisSize.min,
++      children: [
++        IconButton(
++          tooltip: controller.shuffle ? 'Acak: hidup' : 'Acak: mati',
++          icon: const Icon(Icons.shuffle, size: 20),
++          color: controller.shuffle ? accentColor : off,
++          onPressed: controller.toggleShuffle,
++        ),
++        IconButton(
++          tooltip: 'Sebelumnya',
++          icon: const Icon(Icons.skip_previous, size: 26),
++          onPressed: controller.previous,
++        ),
++        IconButton.filled(
++          tooltip: controller.playing ? 'Jeda' : 'Putar',
++          iconSize: 28,
++          icon: Icon(controller.playing ? Icons.pause : Icons.play_arrow),
++          onPressed: controller.togglePlay,
++        ),
++        IconButton(
++          tooltip: 'Berikutnya',
++          icon: const Icon(Icons.skip_next, size: 26),
++          onPressed: controller.next,
++        ),
++        IconButton(
++          tooltip: switch (repeat) {
++            RepeatMode.off => 'Ulangi: mati',
++            RepeatMode.all => 'Ulangi: semua lagu',
++            RepeatMode.one => 'Ulangi: satu lagu',
++          },
++          icon: Icon(
++            repeat == RepeatMode.one ? Icons.repeat_one : Icons.repeat,
++            size: 20,
++          ),
++          color: repeat == RepeatMode.off ? off : accentColor,
++          onPressed: controller.cycleRepeat,
++        ),
++      ],
++    );
++  }
++}
++
++class _Volume extends StatelessWidget {
++  const _Volume({required this.controller});
++
++  final MusicController controller;
++
++  @override
++  Widget build(BuildContext context) {
++    final volume = controller.volume;
++    return Row(
++      mainAxisSize: MainAxisSize.min,
++      children: [
++        Icon(
++          volume <= 0 ? Icons.volume_off : Icons.volume_up,
++          size: 20,
++          color: Colors.white54,
++        ),
++        SizedBox(
++          width: 120,
++          child: _slim(
++            context,
++            Slider(
++              value: volume,
++              onChanged: controller.setVolume,
++            ),
++          ),
++        ),
++      ],
++    );
++  }
++}
++
++/// Slider yang lebih tipis dari bawaan Material.
++Widget _slim(BuildContext context, Widget slider) {
++  return SliderTheme(
++    data: SliderTheme.of(context).copyWith(
++      trackHeight: 3,
++      thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
++      overlayShape: const RoundSliderOverlayShape(overlayRadius: 12),
++    ),
++    child: slider,
++  );
++}
++
++class _SeekBar extends StatefulWidget {
++  const _SeekBar({required this.controller});
++
++  final MusicController controller;
++
++  @override
++  State<_SeekBar> createState() => _SeekBarState();
++}
++
++class _SeekBarState extends State<_SeekBar> {
++  /// Nilai 0..1 selama slider digeser; `null` bila tidak sedang digeser.
++  double? _drag;
++
++  @override
++  Widget build(BuildContext context) {
++    const timeStyle = TextStyle(fontSize: 12, color: Color(0xFFA6A6AD));
++    final controller = widget.controller;
++    return ValueListenableBuilder<Duration>(
++      valueListenable: controller.duration,
++      builder: (context, total, _) => ValueListenableBuilder<Duration>(
++        valueListenable: controller.position,
++        builder: (context, position, _) {
++          final totalMs = total.inMilliseconds;
++          final playedMs = totalMs <= 0 ? 0 : min(position.inMilliseconds, totalMs);
++          final fraction = _drag ?? (totalMs <= 0 ? 0.0 : playedMs / totalMs);
++          final shown = _drag == null
++              ? position
++              : Duration(milliseconds: (_drag! * totalMs).round());
++          return Row(
++            children: [
++              SizedBox(
++                width: 48,
++                child: Text(formatDuration(shown), style: timeStyle),
++              ),
++              Expanded(
++                child: _slim(
++                  context,
++                  Slider(
++                    value: max(0.0, min(1.0, fraction)),
++                    onChangeStart:
++                        totalMs <= 0 ? null : (v) => setState(() => _drag = v),
++                    onChanged:
++                        totalMs <= 0 ? null : (v) => setState(() => _drag = v),
++                    onChangeEnd: totalMs <= 0
++                        ? null
++                        : (v) {
++                            setState(() => _drag = null);
++                            controller.seek(
++                              Duration(milliseconds: (v * totalMs).round()),
++                            );
++                          },
++                  ),
++                ),
++              ),
++              SizedBox(
++                width: 48,
++                child: Text(
++                  formatDuration(total),
++                  textAlign: TextAlign.end,
++                  style: timeStyle,
++                ),
++              ),
++            ],
++          );
++        },
++      ),
++    );
++  }
++}
+diff --git a/lib/features/music/music_scanner.dart b/lib/features/music/music_scanner.dart
+new file mode 100644
+index 0000000..c9344b4
+--- /dev/null
++++ b/lib/features/music/music_scanner.dart
+@@ -0,0 +1,216 @@
++import 'dart:async';
++import 'dart:io';
++import 'dart:isolate';
++
++import 'music_tags.dart';
++import 'track.dart';
++
++class MusicScanResult {
++  const MusicScanResult(this.tracks, this.skippedFolders);
++
++  final List<Track> tracks;
++  final int skippedFolders;
++}
++
++/// Sebagian hasil pemindaian. Batch terakhir menandai selesai ([done]).
++class MusicScanBatch {
++  const MusicScanBatch(
++    this.tracks, {
++    this.done = false,
++    this.skippedFolders = 0,
++  });
++
++  final List<Track> tracks;
++  final bool done;
++
++  /// Jumlah folder yang tidak bisa dibaca; hanya terisi pada batch terakhir.
++  final int skippedFolders;
++}
++
++/// Memindai folder beserta subfolder di isolate terpisah, jadi antarmuka tidak
++/// tersendat. Tag dibaca di isolate yang sama. Hasil dikirim bertahap.
++///
++/// [known] adalah daftar lagu hasil pemindaian sebelumnya dalam bentuk datar
++/// ([encodeTracks]). File yang tanggal ubah dan ukurannya tidak berubah tidak
++/// dibaca ulang tagnya.
++///
++/// Aliran berakhir dengan error [FileSystemException] bila folder utama tidak
++/// ada atau pemindaian terhenti. Berhenti mendengarkan aliran menghentikan
++/// isolate-nya.
++Stream<MusicScanBatch> scanMusicStream(
++  String root, {
++  List<Object> known = const [],
++}) {
++  late final StreamController<MusicScanBatch> controller;
++  ReceivePort? receive;
++  Isolate? isolate;
++
++  void shutdown() {
++    receive?.close();
++    receive = null;
++    isolate?.kill(priority: Isolate.immediate);
++    isolate = null;
++  }
++
++  void fail(String message) {
++    if (controller.isClosed) return;
++    controller.addError(FileSystemException(message, root));
++    shutdown();
++    controller.close();
++  }
++
++  Future<void> start() async {
++    final port = ReceivePort();
++    receive = port;
++    port.listen((message) {
++      if (controller.isClosed) return;
++      if (message is List && message.isNotEmpty) {
++        switch (message[0]) {
++          case 'batch':
++            controller.add(MusicScanBatch(decodeTracks(message[1] as List)));
++          case 'done':
++            controller.add(
++              MusicScanBatch(
++                const [],
++                done: true,
++                skippedFolders: message[1] as int,
++              ),
++            );
++            shutdown();
++            controller.close();
++          case 'error':
++            fail(message[1] as String);
++        }
++      } else if (message == null) {
++        // Isolate berhenti tanpa memberi kabar.
++        fail('Pemindaian terhenti');
++      }
++    });
++    try {
++      final spawned = await Isolate.spawn<List<Object>>(
++        _scanWorker,
++        [port.sendPort, root, known],
++        onExit: port.sendPort,
++      );
++      if (receive == null) {
++        // Aliran sudah dibatalkan selagi isolate dibuat.
++        spawned.kill(priority: Isolate.immediate);
++      } else {
++        isolate = spawned;
++      }
++    } catch (_) {
++      fail('Pemindaian tidak bisa dimulai');
++    }
++  }
++
++  controller = StreamController<MusicScanBatch>(
++    onListen: start,
++    onCancel: shutdown,
++  );
++  return controller.stream;
++}
++
++/// Seperti [scanMusicStream], tetapi menunggu sampai selesai.
++/// Melempar [FileSystemException] bila folder utama tidak ada.
++Future<MusicScanResult> scanMusic(
++  String root, {
++  List<Object> known = const [],
++}) async {
++  final tracks = <Track>[];
++  var skipped = 0;
++  await for (final batch in scanMusicStream(root, known: known)) {
++    tracks.addAll(batch.tracks);
++    if (batch.done) skipped = batch.skippedFolders;
++  }
++  return MusicScanResult(tracks, skipped);
++}
++
++/// Jumlah lagu per kiriman, dan jeda terlama sebelum kiriman berikutnya.
++/// Lebih kecil dari Foto karena membaca tag lebih lama.
++const _batchSize = 100;
++const _batchMillis = 250;
++
++/// Berjalan di isolate terpisah, jadi boleh memakai API sinkron.
++void _scanWorker(List<Object> args) {
++  final send = args[0] as SendPort;
++  final root = args[1] as String;
++  final known = args[2] as List<Object>;
++  try {
++    final rootDir = Directory(root);
++    if (!rootDir.existsSync()) {
++      send.send(['error', 'Folder tidak ditemukan']);
++      return;
++    }
++    // path -> posisi lagu itu di [known].
++    final knownAt = <String, int>{};
++    for (var i = 0; i + trackFields <= known.length; i += trackFields) {
++      final path = known[i];
++      if (path is String) knownAt[path] = i;
++    }
++
++    final pending = <Directory>[rootDir];
++    var skipped = 0;
++    var batch = <Object>[];
++    var inBatch = 0;
++    final clock = Stopwatch()..start();
++
++    void flush() {
++      if (batch.isNotEmpty) send.send(['batch', batch]);
++      batch = <Object>[];
++      inBatch = 0;
++      clock.reset();
++    }
++
++    while (pending.isNotEmpty) {
++      final dir = pending.removeLast();
++      List<FileSystemEntity> entries;
++      try {
++        entries = dir.listSync(followLinks: false);
++      } on FileSystemException {
++        skipped++;
++        continue;
++      }
++      for (final entity in entries) {
++        if (entity is Directory) {
++          final segments = entity.path.split(Platform.pathSeparator);
++          if (!segments.last.startsWith('.')) pending.add(entity);
++        } else if (entity is File && isSupportedTrack(entity.path)) {
++          FileStat stat;
++          try {
++            stat = entity.statSync();
++          } on FileSystemException {
++            continue;
++          }
++          if (stat.type == FileSystemEntityType.notFound) continue;
++          final path = entity.path;
++          final millis = stat.modified.millisecondsSinceEpoch;
++          final at = knownAt[path];
++          if (at != null &&
++              known[at + 1] == millis &&
++              known[at + 2] == stat.size) {
++            batch.addAll(known.sublist(at, at + trackFields));
++          } else {
++            final tags = readTrackTags(path);
++            batch
++              ..add(path)
++              ..add(millis)
++              ..add(stat.size)
++              ..add(tags.title)
++              ..add(tags.artist)
++              ..add(tags.album)
++              ..add(tags.durationMs);
++          }
++          inBatch++;
++          if (inBatch >= _batchSize ||
++              clock.elapsedMilliseconds >= _batchMillis) {
++            flush();
++          }
++        }
++      }
++    }
++    flush();
++    send.send(['done', skipped]);
++  } catch (_) {
++    send.send(['error', 'Pemindaian gagal']);
++  }
++}
+diff --git a/lib/features/music/music_tags.dart b/lib/features/music/music_tags.dart
+new file mode 100644
+index 0000000..f39e236
+--- /dev/null
++++ b/lib/features/music/music_tags.dart
+@@ -0,0 +1,55 @@
++import 'dart:io';
++
++import 'package:audio_metadata_reader/audio_metadata_reader.dart';
++
++/// Tag yang dibaca dari file lagu. Kosong bila tidak terbaca.
++class TrackTags {
++  const TrackTags({
++    this.title = '',
++    this.artist = '',
++    this.album = '',
++    this.durationMs = 0,
++  });
++
++  final String title;
++  final String artist;
++  final String album;
++  final int durationMs;
++}
++
++/// Membaca tag dari [path]. Gagal membaca (format tidak dikenal, file rusak,
++/// izin) tidak pernah melempar; hasilnya `TrackTags()` kosong dan pemanggil
++/// memakai nama file.
++TrackTags readTrackTags(String path) {
++  try {
++    // Dibaca lewat dynamic dan per kolom: satu kolom yang tidak ada atau
++    // rusak tidak menghilangkan kolom lain.
++    final dynamic meta = readMetadata(File(path), getImage: false);
++    return TrackTags(
++      title: _text(() => meta.title),
++      artist: _text(() => meta.artist),
++      album: _text(() => meta.album),
++      durationMs: _millis(() => meta.duration),
++    );
++  } catch (_) {
++    return const TrackTags();
++  }
++}
++
++String _text(dynamic Function() read) {
++  try {
++    final value = read();
++    return value is String ? value.trim() : '';
++  } catch (_) {
++    return '';
++  }
++}
++
++int _millis(dynamic Function() read) {
++  try {
++    final value = read();
++    return value is Duration ? value.inMilliseconds : 0;
++  } catch (_) {
++    return 0;
++  }
++}
+diff --git a/lib/features/music/play_queue.dart b/lib/features/music/play_queue.dart
+new file mode 100644
+index 0000000..68856c6
+--- /dev/null
++++ b/lib/features/music/play_queue.dart
+@@ -0,0 +1,85 @@
++import 'dart:math';
++
++import 'track.dart';
++
++enum RepeatMode { off, all, one }
++
++/// Antrean putar: urutan lagu, acak, dan ulang. Murni logika, tanpa pemutar.
++class PlayQueue {
++  List<Track> _tracks = const [];
++
++  /// Urutan putar sebagai indeks ke [_tracks].
++  List<int> _order = const [];
++  int _pos = -1;
++  bool _shuffle = false;
++
++  RepeatMode repeat = RepeatMode.off;
++
++  bool get shuffle => _shuffle;
++  int get length => _tracks.length;
++
++  Track? get current =>
++      _pos < 0 || _pos >= _order.length ? null : _tracks[_order[_pos]];
++
++  /// Mengisi antrean dengan [tracks] dan mulai dari [start]. Dengan acak
++  /// hidup, lagu awal tetap yang pertama dan sisanya diacak.
++  void load(List<Track> tracks, int start, {Random? random}) {
++    _tracks = List.of(tracks);
++    if (_tracks.isEmpty) {
++      _order = const [];
++      _pos = -1;
++      return;
++    }
++    _build(max(0, min(start, _tracks.length - 1)), random ?? Random());
++  }
++
++  void _build(int first, Random random) {
++    final all = List<int>.generate(_tracks.length, (i) => i);
++    if (!_shuffle) {
++      _order = all;
++      _pos = first;
++      return;
++    }
++    all.remove(first);
++    all.shuffle(random);
++    _order = [first, ...all];
++    _pos = 0;
++  }
++
++  /// Mengubah mode acak tanpa mengganti lagu yang sedang diputar.
++  void setShuffle(bool value, {Random? random}) {
++    if (value == _shuffle) return;
++    _shuffle = value;
++    if (_tracks.isEmpty) return;
++    final now = _pos < 0 || _pos >= _order.length ? 0 : _order[_pos];
++    _build(now, random ?? Random());
++  }
++
++  /// Lagu berikutnya, atau `null` bila antrean habis. [auto] true bila lagu
++  /// sebelumnya selesai sendiri; pada ulang satu lagu, lagu yang sama diulang.
++  Track? next({bool auto = false}) {
++    if (_order.isEmpty) return null;
++    if (auto && repeat == RepeatMode.one) return current;
++    if (_pos + 1 < _order.length) {
++      _pos++;
++      return current;
++    }
++    if (repeat == RepeatMode.all) {
++      _pos = 0;
++      return current;
++    }
++    return null;
++  }
++
++  /// Lagu sebelumnya. Di lagu pertama, antrean berputar ke yang terakhir pada
++  /// ulang semua, selain itu lagu pertama diulang dari awal.
++  Track? previous() {
++    if (_order.isEmpty) return null;
++    if (_pos > 0) {
++      _pos--;
++    } else if (repeat == RepeatMode.all) {
++      _pos = _order.length - 1;
++    }
++    return current;
++  }
++}
+diff --git a/lib/features/music/track.dart b/lib/features/music/track.dart
+new file mode 100644
+index 0000000..f04135a
+--- /dev/null
++++ b/lib/features/music/track.dart
+@@ -0,0 +1,131 @@
++/// Satu file lagu di perangkat.
++class Track {
++  Track({
++    required this.path,
++    required this.modified,
++    this.size = 0,
++    String title = '',
++    this.artist = '',
++    this.album = '',
++    this.durationMs = 0,
++  })  : fileName = _fileName(path),
++        title = title.trim().isEmpty ? _stem(_fileName(path)) : title.trim();
++
++  final String path;
++  final DateTime modified;
++
++  /// Ukuran file dalam byte (0 bila tidak diketahui).
++  final int size;
++
++  /// Judul dari tag; bila kosong dipakai nama file tanpa ekstensi.
++  final String title;
++  final String artist;
++  final String album;
++
++  /// Lama lagu dalam milidetik (0 bila tidak diketahui).
++  final int durationMs;
++  final String fileName;
++
++  /// Dihitung sekali dan hanya bila dibutuhkan, agar pencarian tidak mengulang
++  /// kerja yang sama.
++  late final String titleLower = title.toLowerCase();
++  late final String searchKey =
++      '$title $artist $album $fileName'.toLowerCase();
++}
++
++String _fileName(String path) {
++  final slash = path.lastIndexOf('/');
++  final backslash = path.lastIndexOf('\\');
++  return path.substring((slash > backslash ? slash : backslash) + 1);
++}
++
++String _stem(String fileName) {
++  final dot = fileName.lastIndexOf('.');
++  return dot > 0 ? fileName.substring(0, dot) : fileName;
++}
++
++/// Jumlah nilai per lagu pada bentuk datar.
++const trackFields = 7;
++
++/// Bentuk datar `[path, milidetik ubah, ukuran, judul, artis, album, lama, ...]`
++/// agar ringan dikirim antar isolate dan mudah disimpan.
++List<Object> encodeTracks(Iterable<Track> tracks) {
++  final flat = <Object>[];
++  for (final track in tracks) {
++    flat
++      ..add(track.path)
++      ..add(track.modified.millisecondsSinceEpoch)
++      ..add(track.size)
++      ..add(track.title)
++      ..add(track.artist)
++      ..add(track.album)
++      ..add(track.durationMs);
++  }
++  return flat;
++}
++
++List<Track> decodeTracks(List<dynamic> flat) {
++  return [
++    for (var i = 0; i + trackFields <= flat.length; i += trackFields)
++      Track(
++        path: flat[i] as String,
++        modified: DateTime.fromMillisecondsSinceEpoch(flat[i + 1] as int),
++        size: flat[i + 2] as int,
++        title: flat[i + 3] as String,
++        artist: flat[i + 4] as String,
++        album: flat[i + 5] as String,
++        durationMs: flat[i + 6] as int,
++      ),
++  ];
++}
++
++const supportedTrackExtensions = {
++  'mp3',
++  'flac',
++  'wav',
++  'm4a',
++  'aac',
++  'ogg',
++  'opus',
++};
++
++bool isSupportedTrack(String path) {
++  final dot = path.lastIndexOf('.');
++  if (dot < 0) return false;
++  return supportedTrackExtensions.contains(
++    path.substring(dot + 1).toLowerCase(),
++  );
++}
++
++/// Urutan tetap: judul (tanpa membedakan huruf besar/kecil), lalu path.
++int compareTracks(Track a, Track b) {
++  final byTitle = a.titleLower.compareTo(b.titleLower);
++  return byTitle != 0 ? byTitle : a.path.compareTo(b.path);
++}
++
++/// Menyaring menurut kata kunci. Semua kata harus ada di judul, artis, album,
++/// atau nama file. Urutan [tracks] dipertahankan.
++List<Track> filterTracks(Iterable<Track> tracks, String query) {
++  final words = query
++      .toLowerCase()
++      .split(RegExp(r'\s+'))
++      .where((word) => word.isNotEmpty)
++      .toList();
++  if (words.isEmpty) return tracks.toList();
++  return [
++    for (final track in tracks)
++      if (words.every(track.searchKey.contains)) track,
++  ];
++}
++
++/// `3:07`, atau `1:02:09` bila lebih dari satu jam.
++String formatDuration(Duration value) {
++  final total = value.inSeconds < 0 ? 0 : value.inSeconds;
++  final hours = total ~/ 3600;
++  final minutes = (total % 3600) ~/ 60;
++  final seconds = (total % 60).toString().padLeft(2, '0');
++  if (hours > 0) {
++    return '$hours:${minutes.toString().padLeft(2, '0')}:$seconds';
++  }
++  return '$minutes:$seconds';
++}
+diff --git a/pubspec.yaml b/pubspec.yaml
+index 013846c..b29548b 100644
+--- a/pubspec.yaml
++++ b/pubspec.yaml
+@@ -1,7 +1,7 @@
+ name: avara_player
+ description: Avara Player, aplikasi foto, video, dan musik lokal.
+ publish_to: none
+-version: 1.0.5+6
++version: 1.0.6+7
+ 
+ environment:
+   sdk: ">=3.6.0 <4.0.0"
+@@ -10,8 +10,11 @@ environment:
+ dependencies:
+   flutter:
+     sdk: flutter
++  audio_metadata_reader: ^1.0.0
+   crypto: ^3.0.3
+   file_selector: ^1.0.3
++  media_kit: ^1.1.0
++  media_kit_libs_windows_audio: ^1.0.0
+   shared_preferences: ^2.3.0
+ 
+ dev_dependencies:
+diff --git a/test/music_test.dart b/test/music_test.dart
+new file mode 100644
+index 0000000..c228700
+--- /dev/null
++++ b/test/music_test.dart
+@@ -0,0 +1,408 @@
++import 'dart:async';
++import 'dart:io';
++import 'dart:math';
++
++import 'package:flutter_test/flutter_test.dart';
++import 'package:avara_player/features/music/audio_engine.dart';
++import 'package:avara_player/features/music/music_controller.dart';
++import 'package:avara_player/features/music/music_index.dart';
++import 'package:avara_player/features/music/music_scanner.dart';
++import 'package:avara_player/features/music/music_tags.dart';
++import 'package:avara_player/features/music/play_queue.dart';
++import 'package:avara_player/features/music/track.dart';
++
++/// Pemutar palsu untuk menguji [MusicController] tanpa pustaka native.
++class FakeEngine implements AudioEngine {
++  final playingC = StreamController<bool>.broadcast(sync: true);
++  final positionC = StreamController<Duration>.broadcast(sync: true);
++  final durationC = StreamController<Duration>.broadcast(sync: true);
++  final completedC = StreamController<bool>.broadcast(sync: true);
++  final opened = <String>[];
++  final seeks = <Duration>[];
++  var failOpen = false;
++  var disposed = false;
++
++  @override
++  Stream<bool> get playing => playingC.stream;
++  @override
++  Stream<Duration> get position => positionC.stream;
++  @override
++  Stream<Duration> get duration => durationC.stream;
++  @override
++  Stream<bool> get completed => completedC.stream;
++
++  @override
++  Future<void> open(String path) async {
++    if (failOpen) throw StateError('gagal');
++    opened.add(path);
++    playingC.add(true);
++  }
++
++  @override
++  Future<void> play() async => playingC.add(true);
++  @override
++  Future<void> pause() async => playingC.add(false);
++  @override
++  Future<void> seek(Duration position) async => seeks.add(position);
++  @override
++  Future<void> setVolume(double volume) async {}
++  @override
++  Future<void> dispose() async => disposed = true;
++}
++
++Future<void> pump() => Future<void>.delayed(Duration.zero);
++
++void main() {
++  Track track(String name, {String artist = '', String album = ''}) => Track(
++        path: 'C:\\musik\\$name',
++        modified: DateTime(2026, 11, 2),
++        size: 10,
++        artist: artist,
++        album: album,
++      );
++
++  final songs = [
++    track('c.mp3'),
++    track('a.mp3'),
++    track('b.mp3'),
++  ];
++
++  test('hanya format audio yang didukung', () {
++    expect(isSupportedTrack('a.MP3'), isTrue);
++    expect(isSupportedTrack('a.flac'), isTrue);
++    expect(isSupportedTrack('a.opus'), isTrue);
++    expect(isSupportedTrack('a.jpg'), isFalse);
++    expect(isSupportedTrack('tanpa_ekstensi'), isFalse);
++  });
++
++  test('judul memakai nama file tanpa ekstensi bila tag kosong', () {
++    expect(track('Lagu Satu.mp3').title, 'Lagu Satu');
++    expect(
++      Track(path: '/a/b.flac', modified: DateTime(2026), title: ' Asli ').title,
++      'Asli',
++    );
++    expect(track('.mp3').title, '.mp3');
++  });
++
++  test('urutan lagu: judul tanpa beda huruf, path sebagai penentu', () {
++    final list = [track('b.mp3'), track('A.mp3'), track('a.mp3')]
++      ..sort(compareTracks);
++    expect(list.map((t) => t.fileName), ['A.mp3', 'a.mp3', 'b.mp3']);
++  });
++
++  test('pencarian mencocokkan semua kata di judul, artis, atau album', () {
++    final list = [
++      track('x.mp3', artist: 'Tulus', album: 'Monokrom'),
++      track('y.mp3', artist: 'Hindia', album: 'Menari'),
++    ];
++    expect(filterTracks(list, '').length, 2);
++    expect(filterTracks(list, 'TULUS').single.fileName, 'x.mp3');
++    expect(filterTracks(list, 'tulus mono').single.fileName, 'x.mp3');
++    expect(filterTracks(list, 'tulus menari'), isEmpty);
++  });
++
++  test('lama lagu ditulis menit:detik atau jam:menit:detik', () {
++    expect(formatDuration(const Duration(seconds: 187)), '3:07');
++    expect(formatDuration(Duration.zero), '0:00');
++    expect(formatDuration(const Duration(seconds: 3729)), '1:02:09');
++  });
++
++  test('daftar lagu bisa dikodekan datar lalu dibaca kembali', () {
++    final list = [
++      Track(
++        path: 'C:\\musik\\a.mp3',
++        modified: DateTime(2026, 11, 2),
++        size: 5,
++        title: 'Satu',
++        artist: 'Aku',
++        album: 'Album',
++        durationMs: 61000,
++      ),
++    ];
++    final back = decodeTracks(encodeTracks(list)).single;
++    expect(back.path, list.single.path);
++    expect(back.modified, list.single.modified);
++    expect(back.size, 5);
++    expect(back.title, 'Satu');
++    expect(back.artist, 'Aku');
++    expect(back.album, 'Album');
++    expect(back.durationMs, 61000);
++  });
++
++  group('antrean putar', () {
++    test('berjalan berurutan lalu berhenti di ujung', () {
++      final q = PlayQueue()..load(songs, 0);
++      expect(q.current!.fileName, 'c.mp3');
++      expect(q.next()!.fileName, 'a.mp3');
++      expect(q.next()!.fileName, 'b.mp3');
++      expect(q.next(), isNull);
++      expect(q.current!.fileName, 'b.mp3');
++    });
++
++    test('ulang semua kembali ke awal', () {
++      final q = PlayQueue()
++        ..repeat = RepeatMode.all
++        ..load(songs, 2);
++      expect(q.next()!.fileName, 'c.mp3');
++      expect(q.previous()!.fileName, 'b.mp3');
++    });
++
++    test('ulang satu lagu hanya berlaku saat lagu selesai sendiri', () {
++      final q = PlayQueue()
++        ..repeat = RepeatMode.one
++        ..load(songs, 0);
++      expect(q.next(auto: true)!.fileName, 'c.mp3');
++      expect(q.next()!.fileName, 'a.mp3');
++    });
++
++    test('sebelumnya di lagu pertama mengulang lagu itu', () {
++      final q = PlayQueue()..load(songs, 0);
++      expect(q.previous()!.fileName, 'c.mp3');
++    });
++
++    test('acak: lagu awal tetap pertama dan semua lagu muncul sekali', () {
++      final q = PlayQueue()
++        ..setShuffle(true, random: Random(1))
++        ..load(songs, 1, random: Random(1));
++      expect(q.current!.fileName, 'a.mp3');
++      final seen = <String>[q.current!.fileName];
++      for (var i = 0; i < 2; i++) {
++        seen.add(q.next()!.fileName);
++      }
++      expect(seen.toSet(), {'a.mp3', 'b.mp3', 'c.mp3'});
++      expect(q.next(), isNull);
++    });
++
++    test('mengubah acak tidak mengganti lagu yang sedang diputar', () {
++      final q = PlayQueue()..load(songs, 2);
++      q.setShuffle(true, random: Random(2));
++      expect(q.current!.fileName, 'b.mp3');
++      q.setShuffle(false);
++      expect(q.current!.fileName, 'b.mp3');
++      expect(q.previous()!.fileName, 'a.mp3');
++    });
++
++    test('antrean kosong tidak melempar', () {
++      final q = PlayQueue()..load(const [], 0);
++      expect(q.current, isNull);
++      expect(q.next(), isNull);
++      expect(q.previous(), isNull);
++    });
++  });
++
++  group('pengontrol pemutar', () {
++    late FakeEngine engine;
++    late MusicController controller;
++
++    setUp(() {
++      engine = FakeEngine();
++      controller = MusicController(engineFactory: () => engine);
++    });
++    tearDown(() => controller.dispose());
++
++    test('memutar lagu yang dipilih dan menaruh daftar sebagai antrean',
++        () async {
++      await controller.playList(songs, 1);
++      expect(engine.opened, ['C:\\musik\\a.mp3']);
++      expect(controller.current!.fileName, 'a.mp3');
++      expect(controller.playing, isTrue);
++    });
++
++    test('pemutar baru dibuat saat lagu pertama diputar', () async {
++      var made = 0;
++      final lazy = MusicController(engineFactory: () {
++        made++;
++        return FakeEngine();
++      });
++      addTearDown(lazy.dispose);
++      expect(made, 0);
++      await lazy.playList(songs, 0);
++      await lazy.playList(songs, 1);
++      expect(made, 1);
++    });
++
++    test('lagu selesai: lanjut ke berikutnya', () async {
++      await controller.playList(songs, 0);
++      engine.completedC.add(true);
++      await pump();
++      expect(engine.opened.last, 'C:\\musik\\a.mp3');
++    });
++
++    test('lagu terakhir selesai: berhenti, lalu putar mengulang lagu itu',
++        () async {
++      await controller.playList(songs, 2);
++      engine.completedC.add(true);
++      await pump();
++      expect(controller.playing, isFalse);
++      expect(engine.opened, ['C:\\musik\\b.mp3']);
++      await controller.togglePlay();
++      expect(engine.opened, ['C:\\musik\\b.mp3', 'C:\\musik\\b.mp3']);
++    });
++
++    test('ulang satu lagu memutar lagu yang sama lagi', () async {
++      await controller.playList(songs, 0);
++      controller
++        ..cycleRepeat()
++        ..cycleRepeat();
++      expect(controller.repeat, RepeatMode.one);
++      engine.completedC.add(true);
++      await pump();
++      expect(engine.opened, ['C:\\musik\\c.mp3', 'C:\\musik\\c.mp3']);
++      controller.cycleRepeat();
++      expect(controller.repeat, RepeatMode.off);
++    });
++
++    test('jeda dan putar', () async {
++      await controller.playList(songs, 0);
++      await controller.togglePlay();
++      expect(controller.playing, isFalse);
++      await controller.togglePlay();
++      expect(controller.playing, isTrue);
++    });
++
++    test('sebelumnya: lewat 3 detik kembali ke awal lagu', () async {
++      await controller.playList(songs, 1);
++      engine.positionC.add(const Duration(seconds: 5));
++      await controller.previous();
++      expect(engine.seeks, [Duration.zero]);
++      expect(controller.current!.fileName, 'a.mp3');
++
++      engine.positionC.add(const Duration(seconds: 1));
++      await controller.previous();
++      expect(controller.current!.fileName, 'c.mp3');
++    });
++
++    test('file gagal dibuka: ada pesan, aplikasi tidak melempar', () async {
++      engine.failOpen = true;
++      await controller.playList(songs, 0);
++      expect(controller.error, isNotNull);
++      expect(controller.playing, isFalse);
++      engine.failOpen = false;
++      await controller.next();
++      expect(controller.error, isNull);
++    });
++
++    test('pemutar gagal dibuat: ada pesan, aplikasi tidak melempar', () async {
++      final broken = MusicController(
++        engineFactory: () => throw StateError('tidak ada libmpv'),
++      );
++      addTearDown(broken.dispose);
++      await broken.playList(songs, 0);
++      expect(broken.error, isNotNull);
++      expect(broken.current, isNull);
++    });
++
++    test('volume dibatasi 0 sampai 1', () {
++      controller.setVolume(3);
++      expect(controller.volume, 1);
++      controller.setVolume(-1);
++      expect(controller.volume, 0);
++    });
++
++    test('dispose menghentikan pemutar', () async {
++      final own = FakeEngine();
++      final other = MusicController(engineFactory: () => own);
++      await other.playList(songs, 0);
++      other.dispose();
++      await pump();
++      expect(own.disposed, isTrue);
++    });
++  });
++
++  test('tag yang tidak terbaca tidak melempar', () {
++    final tags = readTrackTags('${Directory.systemTemp.path}/tidak_ada.mp3');
++    expect(tags.title, '');
++    expect(tags.durationMs, 0);
++  });
++
++  test('pemindaian mencakup subfolder dan melewati folder tersembunyi',
++      () async {
++    final root = await Directory.systemTemp.createTemp('musik_');
++    addTearDown(() => root.delete(recursive: true));
++    final s = Platform.pathSeparator;
++    for (final path in ['a.mp3', 'sub${s}b.flac', '.cache${s}c.mp3', 'd.txt']) {
++      await File('${root.path}$s$path').create(recursive: true);
++    }
++    final result = await scanMusic(root.path);
++    expect(result.tracks.map((t) => t.fileName).toSet(), {'a.mp3', 'b.flac'});
++    // File kosong tidak punya tag, jadi judul dari nama file.
++    expect(result.tracks.map((t) => t.title).toSet(), {'a', 'b'});
++  });
++
++  test('pemindaian memakai ulang tag file yang tidak berubah', () async {
++    final root = await Directory.systemTemp.createTemp('musik_');
++    addTearDown(() => root.delete(recursive: true));
++    final file = File('${root.path}${Platform.pathSeparator}a.mp3')
++      ..createSync();
++    final stat = file.statSync();
++    final known = encodeTracks([
++      Track(
++        path: file.path,
++        modified: stat.modified,
++        size: stat.size,
++        title: 'Judul Tersimpan',
++        artist: 'Artis',
++        durationMs: 1000,
++      ),
++    ]);
++    final result = await scanMusic(root.path, known: known);
++    expect(result.tracks.single.title, 'Judul Tersimpan');
++    expect(result.tracks.single.artist, 'Artis');
++
++    // Ukuran berubah: tag dibaca ulang (file ini tidak punya tag).
++    file.writeAsBytesSync([1, 2, 3]);
++    final again = await scanMusic(root.path, known: known);
++    expect(again.tracks.single.title, 'a');
++  });
++
++  test('pemindaian mengirim hasil bertahap lalu selesai', () async {
++    final root = await Directory.systemTemp.createTemp('musik_');
++    addTearDown(() => root.delete(recursive: true));
++    for (var i = 0; i < 250; i++) {
++      File('${root.path}${Platform.pathSeparator}f$i.mp3').createSync();
++    }
++    final batches = await scanMusicStream(root.path).toList();
++    expect(batches.last.done, isTrue);
++    expect(batches.length, greaterThan(2));
++    expect(batches.fold<int>(0, (sum, b) => sum + b.tracks.length), 250);
++  });
++
++  test('folder yang tidak ada menghasilkan FileSystemException', () async {
++    final missing = '${Directory.systemTemp.path}${Platform.pathSeparator}'
++        'tidak_ada_${DateTime.now().microsecondsSinceEpoch}';
++    await expectLater(
++      scanMusic(missing),
++      throwsA(isA<FileSystemException>()),
++    );
++  });
++
++  test('indeks musik disimpan, dibaca kembali, dan kebal file rusak',
++      () async {
++    final dir = await Directory.systemTemp.createTemp('indeks_');
++    addTearDown(() => dir.delete(recursive: true));
++    final index = MusicIndex(dir);
++    final list = [
++      Track(
++        path: 'C:\\musik\\a.mp3',
++        modified: DateTime(2026, 11, 2),
++        size: 3,
++        title: 'Satu',
++        artist: 'Aku',
++        durationMs: 5000,
++      ),
++    ];
++    expect(await index.load('C:\\musik'), isNull);
++
++    await index.save('C:\\musik', list);
++    final loaded = await index.load('C:\\musik');
++    expect(loaded?.single.title, 'Satu');
++    expect(loaded?.single.artist, 'Aku');
++    expect(loaded?.single.durationMs, 5000);
++    expect(await index.load('C:\\folder_lain'), isNull);
++
++    for (final file in dir.listSync().whereType<File>()) {
++      file.writeAsStringSync('bukan json');
++    }
++    expect(await index.load('C:\\musik'), isNull);
++  });
++}

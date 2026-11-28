@@ -1,0 +1,1083 @@
+diff --git a/AGENTS.md b/AGENTS.md
+index 285b9ee..fe40f62 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -34,7 +34,7 @@ sebagai satu-satunya catatan bersama.
+ 7. Gagal membaca file/foto tidak boleh membuat aplikasi mati.
+ 
+ ## Versi dan changelog (wajib untuk semua AI)
+-- Versi sekarang: **1.0.2**. Update berikutnya 1.0.3, 1.0.4, dan seterusnya.
++- Versi sekarang: **1.0.3**. Update berikutnya 1.0.4, 1.0.5, dan seterusnya.
+ - Satu paket update yang diserahkan ke Frend = satu versi. Versi yang sudah
+   diserahkan tidak diubah lagi; perbaikan pun masuk versi baru.
+ - Setiap versi baru, ubah bersamaan:
+@@ -61,6 +61,8 @@ sebagai satu-satunya catatan bersama.
+   lolos); Frend menyatakan aman.
+ - 2026-11-28: 1.0.2 **belum dikompilasi atau dijalankan**. Alur update baru
+   bisa diuji penuh saat 1.0.3 terbit.
++- 2026-11-28: 1.0.2 terbit sebagai Release `v1.0.2`; Frend menyatakan aman.
++- 2026-11-28: 1.0.3 **belum dikompilasi atau dijalankan**.
+ 
+ ## Sudah terlaksana
+ - [x] Kerangka aplikasi, pindah menu, tema Classic/Glass tersimpan
+@@ -72,13 +74,15 @@ sebagai satu-satunya catatan bersama.
+ 
+ - [x] Installer Inno Setup dan GitHub Release otomatis (1.0.1)
+ - [x] Cek dan pasang pembaruan dari dalam aplikasi (1.0.2)
++- [x] Tampilan Foto dan bar navigasi mengikuti mockup (1.0.3)
+ 
+ ## Sedang dikerjakan
+ - (kosong)
+ 
+ ## Rencana
+ Foto (Claude), berurutan:
+-- [ ] Uji koleksi besar; cache thumbnail dan pemindaian di isolate bila lambat
++- [ ] Ditunda atas permintaan Frend: uji koleksi besar, cache thumbnail,
++      pemindaian di isolate
+ - [ ] Tanggal ambil dari EXIF
+ - [ ] Slideshow
+ - [ ] Beberapa folder sekaligus
+@@ -114,3 +118,4 @@ Nanti:
+ - 2026-11-28, Claude: Build 1.0.0, CHANGELOG.md, tampilan changelog di aplikasi.
+ - 2026-11-28, Claude: Build 1.0.1, installer, Release otomatis, aturan patch.
+ - 2026-11-28, Claude: Build 1.0.2, pembaruan dari dalam aplikasi (paket `crypto`).
++- 2026-11-28, Claude: Build 1.0.3, tampilan Foto dan bar di `app_shell.dart`.
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 1da2e50..c3da270 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -1,5 +1,20 @@
+ # Changelog Avara Player
+ 
++## Build 1.0.3 (28 November 2026)
++
++Penyegaran tampilan menu Foto.
++
++### Baru
++- Foto besar di awal tiap bulan
++- Nama bulan di judul mengikuti posisi gulir
++- Foto sedikit membesar dan nama file muncul saat disorot kursor
++
++### Diubah
++- Tema Classic: bar navigasi datar dengan garis penanda, kontrol lebih ringkas
++- Tema Glass: foto memenuhi jendela, judul bulan besar, pencarian ringkas,
++  dan tombol kaca melayang
++- Tampilan folder kosong lebih jelas
++
+ ## Build 1.0.2 (28 November 2026)
+ 
+ Pembaruan dari dalam aplikasi.
+diff --git a/lib/core/app_shell.dart b/lib/core/app_shell.dart
+index e15884c..4a605f0 100644
+--- a/lib/core/app_shell.dart
++++ b/lib/core/app_shell.dart
+@@ -52,49 +52,50 @@ class _AppShellState extends State<AppShell> {
+         const MusicPage(),
+       ],
+     );
+-    final bar = Surface(
+-      child: Row(
+-        mainAxisSize: MainAxisSize.min,
+-        children: [
+-          Padding(
+-            padding: const EdgeInsets.symmetric(horizontal: 8),
+-            child: Image.asset(
+-              'assets/icon/avara_player.png',
+-              width: 36,
+-              height: 36,
+-              semanticLabel: 'Avara Player',
+-            ),
+-          ),
+-          for (var i = 0; i < _labels.length; i++)
+-            Padding(
+-              padding: const EdgeInsets.symmetric(horizontal: 2),
+-              child: TextButton(
+-                style: TextButton.styleFrom(
+-                  minimumSize: const Size(80, 48),
+-                  foregroundColor: i == _index
+-                      ? (glass ? Colors.black : accentColor)
+-                      : Colors.white70,
+-                  backgroundColor:
+-                      glass && i == _index ? Colors.white : null,
+-                ),
+-                onPressed: () => setState(() => _index = i),
+-                child: Text(_labels[i]),
+-              ),
+-            ),
+-          IconButton(
+-            tooltip: 'Pembaruan',
+-            icon: const Icon(Icons.history),
+-            onPressed: () => showChangelog(context),
+-          ),
+-          IconButton(
+-            tooltip: glass ? 'Ganti ke tema Classic' : 'Ganti ke tema Glass',
+-            icon: const Icon(Icons.contrast),
+-            onPressed: () => widget.settings
+-                .setStyle(glass ? AppStyle.classic : AppStyle.glass),
+-          ),
+-        ],
++    final logo = Padding(
++      padding: const EdgeInsets.symmetric(horizontal: 8),
++      child: Image.asset(
++        'assets/icon/avara_player.png',
++        width: 36,
++        height: 36,
++        semanticLabel: 'Avara Player',
+       ),
+     );
++    final tabs = [
++      for (var i = 0; i < _labels.length; i++)
++        _Tab(
++          label: _labels[i],
++          selected: i == _index,
++          onPressed: () => setState(() => _index = i),
++        ),
++    ];
++    final actions = [
++      IconButton(
++        tooltip: 'Pembaruan',
++        icon: const Icon(Icons.history, size: 20),
++        onPressed: () => showChangelog(context),
++      ),
++      IconButton(
++        tooltip: glass ? 'Ganti ke tema Classic' : 'Ganti ke tema Glass',
++        icon: const Icon(Icons.contrast, size: 20),
++        onPressed: () => widget.settings
++            .setStyle(glass ? AppStyle.classic : AppStyle.glass),
++      ),
++    ];
++    // Glass: dock melayang. Classic: baris datar selebar jendela.
++    final bar = glass
++        ? Surface(
++            child: Row(
++              mainAxisSize: MainAxisSize.min,
++              children: [logo, ...tabs, ...actions],
++            ),
++          )
++        : Padding(
++            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
++            child: Row(
++              children: [logo, ...tabs, const Spacer(), ...actions],
++            ),
++          );
+ 
+     // Struktur pohon dibuat tetap (Stack > Column > Expanded) supaya state
+     // halaman tidak hilang saat tema diganti.
+@@ -105,8 +106,7 @@ class _AppShellState extends State<AppShell> {
+             child: Column(
+               children: [
+                 Expanded(child: pages),
+-                if (!glass)
+-                  Padding(padding: const EdgeInsets.all(12), child: bar),
++                if (!glass) bar,
+               ],
+             ),
+           ),
+@@ -122,3 +122,54 @@ class _AppShellState extends State<AppShell> {
+     );
+   }
+ }
++
++class _Tab extends StatelessWidget {
++  const _Tab({
++    required this.label,
++    required this.selected,
++    required this.onPressed,
++  });
++
++  final String label;
++  final bool selected;
++  final VoidCallback onPressed;
++
++  @override
++  Widget build(BuildContext context) {
++    final glass = context.tokens.isGlass;
++    final button = TextButton(
++      style: TextButton.styleFrom(
++        minimumSize: const Size(84, 48),
++        foregroundColor: selected
++            ? (glass ? Colors.black : Colors.white)
++            : (glass ? Colors.white : const Color(0xFFA6A6AD)),
++        backgroundColor: glass && selected ? Colors.white : null,
++        textStyle: TextStyle(
++          fontSize: 15,
++          fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
++        ),
++      ),
++      onPressed: onPressed,
++      child: Text(label),
++    );
++    return Semantics(
++      selected: selected,
++      child: Padding(
++        padding: const EdgeInsets.symmetric(horizontal: 2),
++        child: glass
++            ? button
++            : Column(
++                mainAxisSize: MainAxisSize.min,
++                children: [
++                  button,
++                  Container(
++                    width: 40,
++                    height: 2,
++                    color: selected ? accentColor : Colors.transparent,
++                  ),
++                ],
++              ),
++      ),
++    );
++  }
++}
+diff --git a/lib/core/changelog_dialog.dart b/lib/core/changelog_dialog.dart
+index ad4e475..61f6c91 100644
+--- a/lib/core/changelog_dialog.dart
++++ b/lib/core/changelog_dialog.dart
+@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
+ import 'update_dialog.dart';
+ 
+ /// Harus sama dengan versi di pubspec.yaml dan CHANGELOG.md.
+-const appVersion = '1.0.2';
++const appVersion = '1.0.3';
+ 
+ Future<void> showChangelog(BuildContext context) {
+   final text = rootBundle.loadString('CHANGELOG.md');
+diff --git a/lib/features/photo/gallery_layout.dart b/lib/features/photo/gallery_layout.dart
+new file mode 100644
+index 0000000..bffb789
+--- /dev/null
++++ b/lib/features/photo/gallery_layout.dart
+@@ -0,0 +1,63 @@
++/// Ukuran galeri. Dihitung sendiri agar judul bulan di header bisa mengikuti
++/// posisi gulir.
++library;
++
++const maxTileExtent = 220.0;
++const monthLabelHeight = 64.0;
++
++class GridMetrics {
++  const GridMetrics._(this.columns, this.tile, this.gap);
++
++  factory GridMetrics(double width, double gap) {
++    var columns = (width / (maxTileExtent + gap)).ceil();
++    if (columns < 2) columns = 2;
++    final tile = (width - gap * (columns - 1)) / columns;
++    return GridMetrics._(columns, tile < 1 ? 1 : tile, gap);
++  }
++
++  final int columns;
++  final double tile;
++  final double gap;
++
++  /// Jumlah foto kecil di samping foto besar (dua baris).
++  int get sideCount => (columns - 2) * 2;
++
++  /// Foto besar hanya dipakai bila dua baris di sampingnya bisa terisi penuh.
++  bool hasHero(int count) => columns >= 4 && count > sideCount;
++
++  double get heroHeight => tile * 2 + gap;
++
++  double _rows(int count) {
++    if (count <= 0) return 0;
++    final rows = (count + columns - 1) ~/ columns;
++    return rows * tile + (rows - 1) * gap;
++  }
++
++  /// Tinggi foto satu bulan, tanpa label bulan.
++  double bodyHeight(int count) {
++    if (!hasHero(count)) return _rows(count);
++    final rest = count - 1 - sideCount;
++    return heroHeight + (rest > 0 ? gap + _rows(rest) : 0);
++  }
++}
++
++/// Posisi awal tiap bulan. Bulan pertama tidak punya label karena namanya
++/// sudah tampil di header.
++List<double> sectionStarts(List<int> counts, GridMetrics metrics, double top) {
++  final starts = <double>[];
++  var y = top;
++  for (var i = 0; i < counts.length; i++) {
++    starts.add(y);
++    y += (i == 0 ? 0 : monthLabelHeight) + metrics.bodyHeight(counts[i]);
++  }
++  return starts;
++}
++
++/// Indeks bulan yang sedang berada di posisi [position].
++int sectionAt(List<double> starts, double position) {
++  var index = 0;
++  for (var i = 1; i < starts.length; i++) {
++    if (starts[i] <= position) index = i;
++  }
++  return index;
++}
+diff --git a/lib/features/photo/photo_gallery.dart b/lib/features/photo/photo_gallery.dart
+new file mode 100644
+index 0000000..8db224c
+--- /dev/null
++++ b/lib/features/photo/photo_gallery.dart
+@@ -0,0 +1,129 @@
++import 'package:flutter/material.dart';
++
++import '../../core/app_theme.dart';
++import 'gallery_layout.dart';
++import 'photo_item.dart';
++import 'photo_tile.dart';
++
++/// Galeri per bulan: satu foto besar di awal bulan, sisanya kotak.
++class PhotoGallery extends StatelessWidget {
++  const PhotoGallery({
++    super.key,
++    required this.groups,
++    required this.metrics,
++    required this.controller,
++    required this.topInset,
++    required this.bottomInset,
++    required this.onOpen,
++  });
++
++  final List<PhotoGroup> groups;
++  final GridMetrics metrics;
++  final ScrollController controller;
++  final double topInset;
++  final double bottomInset;
++  final void Function(List<PhotoItem> ordered, int index) onOpen;
++
++  @override
++  Widget build(BuildContext context) {
++    final tokens = context.tokens;
++    final ordered = [for (final g in groups) ...g.items];
++    final slivers = <Widget>[
++      SliverToBoxAdapter(child: SizedBox(height: topInset)),
++    ];
++    var offset = 0;
++
++    for (var g = 0; g < groups.length; g++) {
++      final items = groups[g].items;
++      final start = offset;
++      offset += items.length;
++
++      Widget tile(int i, {bool large = false}) => PhotoTile(
++            key: ValueKey(items[i].path),
++            photo: items[i],
++            large: large,
++            onTap: () => onOpen(ordered, start + i),
++          );
++
++      if (g > 0) {
++        slivers.add(
++          SliverToBoxAdapter(
++            child: Container(
++              height: monthLabelHeight,
++              alignment: Alignment.bottomLeft,
++              padding: EdgeInsets.fromLTRB(tokens.isGlass ? 24 : 0, 0, 0, 12),
++              child: Text(
++                groups[g].label,
++                style: TextStyle(
++                  fontSize: tokens.isGlass ? 28 : 18,
++                  fontWeight: FontWeight.w700,
++                ),
++              ),
++            ),
++          ),
++        );
++      }
++
++      var first = 0;
++      if (metrics.hasHero(items.length)) {
++        final perRow = metrics.columns - 2;
++        first = 1 + metrics.sideCount;
++        slivers.add(
++          SliverToBoxAdapter(
++            child: SizedBox(
++              height: metrics.heroHeight,
++              child: Row(
++                crossAxisAlignment: CrossAxisAlignment.stretch,
++                children: [
++                  SizedBox(
++                    width: metrics.heroHeight,
++                    child: tile(0, large: true),
++                  ),
++                  for (var column = 0; column < perRow; column++) ...[
++                    SizedBox(width: metrics.gap),
++                    Expanded(
++                      child: Column(
++                        crossAxisAlignment: CrossAxisAlignment.stretch,
++                        children: [
++                          Expanded(child: tile(1 + column)),
++                          SizedBox(height: metrics.gap),
++                          Expanded(child: tile(1 + perRow + column)),
++                        ],
++                      ),
++                    ),
++                  ],
++                ],
++              ),
++            ),
++          ),
++        );
++        if (items.length > first) {
++          slivers.add(
++            SliverToBoxAdapter(child: SizedBox(height: metrics.gap)),
++          );
++        }
++      }
++
++      final skip = first;
++      if (items.length > skip) {
++        slivers.add(
++          SliverGrid.builder(
++            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
++              crossAxisCount: metrics.columns,
++              mainAxisSpacing: metrics.gap,
++              crossAxisSpacing: metrics.gap,
++            ),
++            itemCount: items.length - skip,
++            itemBuilder: (context, i) => tile(skip + i),
++          ),
++        );
++      }
++    }
++    slivers.add(SliverToBoxAdapter(child: SizedBox(height: bottomInset)));
++
++    return Padding(
++      padding: EdgeInsets.symmetric(horizontal: tokens.pagePadding),
++      child: CustomScrollView(controller: controller, slivers: slivers),
++    );
++  }
++}
+diff --git a/lib/features/photo/photo_header.dart b/lib/features/photo/photo_header.dart
+new file mode 100644
+index 0000000..14a12f2
+--- /dev/null
++++ b/lib/features/photo/photo_header.dart
+@@ -0,0 +1,167 @@
++import 'package:flutter/material.dart';
++
++import '../../core/app_theme.dart';
++
++/// Judul bulan dan kontrol. Bentuknya mengikuti tema.
++class PhotoHeader extends StatefulWidget {
++  const PhotoHeader({
++    super.key,
++    required this.title,
++    required this.search,
++    required this.onSearch,
++    required this.onPickFolder,
++    required this.onRefresh,
++  });
++
++  /// Membungkus judul ("November 2026" atau "Foto") agar ikut posisi gulir.
++  final Widget Function(Widget Function(String title) builder) title;
++  final TextEditingController search;
++  final ValueChanged<String> onSearch;
++  final VoidCallback onPickFolder;
++  final VoidCallback? onRefresh;
++
++  @override
++  State<PhotoHeader> createState() => _PhotoHeaderState();
++}
++
++class _PhotoHeaderState extends State<PhotoHeader> {
++  bool _searching = false;
++
++  Widget _searchField({bool autofocus = false}) {
++    final tokens = context.tokens;
++    final border = OutlineInputBorder(
++      borderRadius: BorderRadius.circular(tokens.controlRadius),
++      borderSide: BorderSide.none,
++    );
++    return TextField(
++      controller: widget.search,
++      autofocus: autofocus,
++      onChanged: widget.onSearch,
++      style: const TextStyle(fontSize: 14),
++      decoration: InputDecoration(
++        hintText: 'Cari nama file',
++        isDense: true,
++        filled: !tokens.isGlass,
++        fillColor: const Color(0xFF1C1C20),
++        contentPadding:
++            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
++        border: border,
++        enabledBorder: border,
++        focusedBorder: border,
++      ),
++    );
++  }
++
++  Widget _button(IconData icon, String tooltip, VoidCallback? onPressed) {
++    return Surface(
++      padding: EdgeInsets.zero,
++      child: IconButton(
++        tooltip: tooltip,
++        constraints: const BoxConstraints.tightFor(width: 46, height: 46),
++        icon: Icon(icon, size: 20),
++        onPressed: onPressed,
++      ),
++    );
++  }
++
++  void _closeSearch() {
++    widget.search.clear();
++    widget.onSearch('');
++    setState(() => _searching = false);
++  }
++
++  @override
++  Widget build(BuildContext context) {
++    final glass = context.tokens.isGlass;
++    final showField = glass && (_searching || widget.search.text.isNotEmpty);
++
++    return Padding(
++      padding: glass
++          ? const EdgeInsets.fromLTRB(24, 20, 20, 0)
++          : const EdgeInsets.symmetric(horizontal: 32, vertical: 18),
++      child: Row(
++        crossAxisAlignment:
++            glass ? CrossAxisAlignment.start : CrossAxisAlignment.center,
++        children: [
++          Expanded(
++            child: widget.title((title) {
++              final parts = title.split(' ');
++              if (!glass || parts.length != 2) {
++                return Text(
++                  title,
++                  maxLines: 1,
++                  overflow: TextOverflow.ellipsis,
++                  style: TextStyle(
++                    fontSize: glass ? 44 : 22,
++                    fontWeight: glass ? FontWeight.w800 : FontWeight.w700,
++                  ),
++                );
++              }
++              return Column(
++                mainAxisSize: MainAxisSize.min,
++                crossAxisAlignment: CrossAxisAlignment.start,
++                children: [
++                  Text(
++                    parts[0],
++                    maxLines: 1,
++                    overflow: TextOverflow.ellipsis,
++                    style: const TextStyle(
++                      fontSize: 44,
++                      height: 1.1,
++                      letterSpacing: -1,
++                      fontWeight: FontWeight.w800,
++                    ),
++                  ),
++                  Text(
++                    parts[1],
++                    style: const TextStyle(
++                      fontSize: 15,
++                      fontWeight: FontWeight.w600,
++                    ),
++                  ),
++                ],
++              );
++            }),
++          ),
++          const SizedBox(width: 12),
++          if (!glass) ...[
++            SizedBox(width: 220, child: _searchField()),
++            const SizedBox(width: 8),
++          ] else if (showField) ...[
++            SizedBox(
++              width: 280,
++              child: Surface(
++                padding: EdgeInsets.zero,
++                child: Row(
++                  children: [
++                    Expanded(child: _searchField(autofocus: true)),
++                    IconButton(
++                      tooltip: 'Tutup pencarian',
++                      icon: const Icon(Icons.close, size: 18),
++                      onPressed: _closeSearch,
++                    ),
++                  ],
++                ),
++              ),
++            ),
++            const SizedBox(width: 8),
++          ] else ...[
++            _button(
++              Icons.search,
++              'Cari',
++              () => setState(() => _searching = true),
++            ),
++            const SizedBox(width: 8),
++          ],
++          _button(Icons.refresh, 'Muat ulang', widget.onRefresh),
++          const SizedBox(width: 8),
++          _button(
++            Icons.folder_open_outlined,
++            'Pilih folder',
++            widget.onPickFolder,
++          ),
++        ],
++      ),
++    );
++  }
++}
+diff --git a/lib/features/photo/photo_page.dart b/lib/features/photo/photo_page.dart
+index 89a0e1c..18da413 100644
+--- a/lib/features/photo/photo_page.dart
++++ b/lib/features/photo/photo_page.dart
+@@ -5,6 +5,9 @@ import 'package:flutter/material.dart';
+ 
+ import '../../core/app_theme.dart';
+ import '../../core/settings.dart';
++import 'gallery_layout.dart';
++import 'photo_gallery.dart';
++import 'photo_header.dart';
+ import 'photo_item.dart';
+ import 'photo_scanner.dart';
+ import 'photo_viewer.dart';
+@@ -29,6 +32,27 @@ class _PhotoPageState extends State<PhotoPage> {
+   String? _message;
+   bool _loading = false;
+   int _scanId = 0;
++  final _search = TextEditingController();
++  final _scroll = ScrollController();
++
++  /// Tinggi header melayang pada tema Glass.
++  static const _glassHeaderSpace = 112.0;
++
++  @override
++  void dispose() {
++    _search.dispose();
++    _scroll.dispose();
++    super.dispose();
++  }
++
++  void _toTop() {
++    if (_scroll.hasClients) _scroll.jumpTo(0);
++  }
++
++  void _onSearch(String value) {
++    _toTop();
++    setState(() => _query = value);
++  }
+ 
+   @override
+   void initState() {
+@@ -46,6 +70,7 @@ class _PhotoPageState extends State<PhotoPage> {
+ 
+   Future<void> _scan(String folder) async {
+     final id = ++_scanId;
++    _toTop();
+     setState(() {
+       _loading = true;
+       _message = null;
+@@ -83,156 +108,121 @@ class _PhotoPageState extends State<PhotoPage> {
+     );
+   }
+ 
+-  Widget _header() {
+-    final folder = widget.settings.photoFolder;
+-    final controls = Wrap(
+-      spacing: 8,
+-      runSpacing: 8,
+-      crossAxisAlignment: WrapCrossAlignment.center,
+-      children: [
+-        SizedBox(
+-          width: 220,
+-          child: TextField(
+-            onChanged: (value) => setState(() => _query = value),
+-            decoration: const InputDecoration(
+-              hintText: 'Cari nama file',
+-              prefixIcon: Icon(Icons.search),
+-              isDense: true,
+-              border: InputBorder.none,
+-            ),
++  Widget _emptyState(String text, {bool offerPicker = false}) {
++    return Center(
++      child: Column(
++        mainAxisSize: MainAxisSize.min,
++        children: [
++          const Icon(
++            Icons.photo_library_outlined,
++            size: 48,
++            color: Colors.white54,
+           ),
+-        ),
+-        IconButton(
+-          tooltip: 'Muat ulang',
+-          icon: const Icon(Icons.refresh),
+-          onPressed: folder == null || _loading ? null : () => _scan(folder),
+-        ),
+-        FilledButton(
+-          onPressed: _pickFolder,
+-          child: const Text('Pilih folder'),
+-        ),
+-      ],
+-    );
+-    return Padding(
+-      padding: const EdgeInsets.all(16),
+-      child: Align(
+-        alignment: Alignment.topRight,
+-        child: Surface(
+-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+-          child: controls,
+-        ),
++          const SizedBox(height: 16),
++          Text(text, textAlign: TextAlign.center),
++          if (offerPicker) ...[
++            const SizedBox(height: 20),
++            FilledButton(
++              onPressed: _pickFolder,
++              child: const Text('Pilih folder'),
++            ),
++          ],
++        ],
+       ),
+     );
+   }
+ 
+-  Widget _gallery() {
+-    final tokens = context.tokens;
++  Widget? _status(List<PhotoGroup> groups) {
+     if (_loading) return const Center(child: CircularProgressIndicator());
+     if (widget.settings.photoFolder == null) {
+-      return const Center(child: Text('Pilih folder untuk melihat fotomu.'));
+-    }
+-    if (_message != null) return Center(child: Text(_message!));
+-
+-    final groups = groupPhotos(_photos, query: _query);
+-    if (groups.isEmpty) {
+-      return const Center(child: Text('Tidak ada foto yang cocok.'));
+-    }
+-    final ordered = [for (final g in groups) ...g.items];
+-    final slivers = <Widget>[
+-      // Pada tema Glass, galeri bergulir di bawah header yang melayang.
+-      if (tokens.isGlass) const SliverToBoxAdapter(child: SizedBox(height: 88)),
+-    ];
+-    var offset = 0;
+-    for (final group in groups) {
+-      final start = offset;
+-      offset += group.items.length;
+-      slivers.add(
+-        SliverToBoxAdapter(
+-          child: Padding(
+-            padding: const EdgeInsets.fromLTRB(16, 20, 16, 10),
+-            child: Text(
+-              group.label,
+-              style: TextStyle(
+-                fontSize: tokens.isGlass ? 32 : 20,
+-                fontWeight: FontWeight.w700,
+-              ),
+-            ),
+-          ),
+-        ),
+-      );
+-      slivers.add(
+-        SliverGrid.builder(
+-          gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+-            maxCrossAxisExtent: 220,
+-            mainAxisSpacing: tokens.tileGap,
+-            crossAxisSpacing: tokens.tileGap,
+-          ),
+-          itemCount: group.items.length,
+-          itemBuilder: (context, i) => _PhotoTile(
+-            key: ValueKey(group.items[i].path),
+-            photo: group.items[i],
+-            onTap: () => _open(ordered, start + i),
+-          ),
+-        ),
++      return _emptyState(
++        'Pilih folder untuk melihat fotomu.',
++        offerPicker: true,
+       );
+     }
+-    slivers.add(
+-      SliverToBoxAdapter(child: SizedBox(height: widget.bottomInset)),
+-    );
+-    return Padding(
+-      padding: EdgeInsets.symmetric(horizontal: tokens.pagePadding),
+-      child: CustomScrollView(slivers: slivers),
+-    );
++    final message = _message;
++    if (message != null) return _emptyState(message, offerPicker: true);
++    if (groups.isEmpty) return _emptyState('Tidak ada foto yang cocok.');
++    return null;
+   }
+ 
+   @override
+   Widget build(BuildContext context) {
+-    final glass = context.tokens.isGlass;
+-    return Stack(
+-      children: [
+-        Positioned.fill(
+-          child: Padding(
+-            padding: EdgeInsets.only(top: glass ? 0 : 88),
+-            child: _gallery(),
+-          ),
+-        ),
+-        Positioned(top: 0, left: 0, right: 0, child: _header()),
+-      ],
+-    );
+-  }
+-}
+-
+-class _PhotoTile extends StatelessWidget {
+-  const _PhotoTile({super.key, required this.photo, required this.onTap});
+-
+-  final PhotoItem photo;
+-  final VoidCallback onTap;
++    final tokens = context.tokens;
++    final glass = tokens.isGlass;
++    final folder = widget.settings.photoFolder;
++    final groups = groupPhotos(_photos, query: _query);
+ 
+-  @override
+-  Widget build(BuildContext context) {
+-    return ClipRRect(
+-      borderRadius: BorderRadius.circular(context.tokens.tileRadius),
+-      child: Semantics(
+-        button: true,
+-        label: photo.name,
+-        child: Material(
+-          color: const Color(0xFF1C1C20),
+-          child: InkWell(
+-            onTap: onTap,
+-            child: Ink.image(
+-              // Didekode kecil agar hemat memori.
+-              image: ResizeImage(
+-                FileImage(File(photo.path)),
+-                width: 440,
+-                height: 440,
+-                policy: ResizeImagePolicy.fit,
++    return LayoutBuilder(
++      builder: (context, constraints) {
++        final metrics = GridMetrics(
++          constraints.maxWidth - tokens.pagePadding * 2,
++          tokens.tileGap,
++        );
++        final top = glass ? _glassHeaderSpace : 0.0;
++        final starts = sectionStarts(
++          [for (final g in groups) g.items.length],
++          metrics,
++          top,
++        );
++        final status = _status(groups);
++
++        final header = PhotoHeader(
++          search: _search,
++          onSearch: _onSearch,
++          onPickFolder: _pickFolder,
++          onRefresh: folder == null || _loading ? null : () => _scan(folder),
++          title: (builder) => ListenableBuilder(
++            listenable: _scroll,
++            builder: (context, _) {
++              if (status != null) return builder('Foto');
++              final offset = _scroll.hasClients ? _scroll.offset : 0.0;
++              final index = sectionAt(starts, offset + (glass ? 100 : 20));
++              return builder(groups[index].label);
++            },
++          ),
++        );
++
++        final content = status ??
++            PhotoGallery(
++              groups: groups,
++              metrics: metrics,
++              controller: _scroll,
++              topInset: top,
++              bottomInset: widget.bottomInset,
++              onOpen: _open,
++            );
++
++        return Stack(
++          children: [
++            Positioned.fill(
++              child: Padding(
++                padding: EdgeInsets.only(top: glass ? 0 : 84),
++                child: content,
+               ),
+-              fit: BoxFit.cover,
+-              onImageError: (_, __) {},
+             ),
+-          ),
+-        ),
+-      ),
++            if (glass)
++              const Positioned(
++                top: 0,
++                left: 0,
++                right: 0,
++                height: 140,
++                child: IgnorePointer(
++                  child: DecoratedBox(
++                    decoration: BoxDecoration(
++                      gradient: LinearGradient(
++                        begin: Alignment.topCenter,
++                        end: Alignment.bottomCenter,
++                        colors: [Color(0x99000000), Color(0x00000000)],
++                      ),
++                    ),
++                  ),
++                ),
++              ),
++            Positioned(top: 0, left: 0, right: 0, child: header),
++          ],
++        );
++      },
+     );
+   }
+ }
+diff --git a/lib/features/photo/photo_tile.dart b/lib/features/photo/photo_tile.dart
+new file mode 100644
+index 0000000..4b8f00c
+--- /dev/null
++++ b/lib/features/photo/photo_tile.dart
+@@ -0,0 +1,103 @@
++import 'dart:io';
++
++import 'package:flutter/material.dart';
++
++import '../../core/app_theme.dart';
++import 'photo_item.dart';
++
++/// Satu foto di galeri. Nama file muncul saat kursor di atasnya.
++class PhotoTile extends StatefulWidget {
++  const PhotoTile({
++    super.key,
++    required this.photo,
++    required this.onTap,
++    this.large = false,
++  });
++
++  final PhotoItem photo;
++  final VoidCallback onTap;
++  final bool large;
++
++  @override
++  State<PhotoTile> createState() => _PhotoTileState();
++}
++
++class _PhotoTileState extends State<PhotoTile> {
++  bool _hovered = false;
++  bool _focused = false;
++
++  @override
++  Widget build(BuildContext context) {
++    final decodeSize = widget.large ? 880 : 440;
++    final highlighted = _hovered || _focused;
++    return ClipRRect(
++      borderRadius: BorderRadius.circular(context.tokens.tileRadius),
++      child: Semantics(
++        button: true,
++        label: widget.photo.name,
++        child: Stack(
++          fit: StackFit.expand,
++          children: [
++            const ColoredBox(color: Color(0xFF1C1C20)),
++            AnimatedScale(
++              scale: highlighted ? 1.03 : 1,
++              duration: const Duration(milliseconds: 180),
++              curve: Curves.easeOut,
++              child: Image(
++                // Didekode kecil agar hemat memori.
++                image: ResizeImage(
++                  FileImage(File(widget.photo.path)),
++                  width: decodeSize,
++                  height: decodeSize,
++                  policy: ResizeImagePolicy.fit,
++                ),
++                fit: BoxFit.cover,
++                gaplessPlayback: true,
++                frameBuilder: (context, child, frame, immediate) {
++                  if (immediate) return child;
++                  return AnimatedOpacity(
++                    opacity: frame == null ? 0 : 1,
++                    duration: const Duration(milliseconds: 200),
++                    child: child,
++                  );
++                },
++                errorBuilder: (_, __, ___) => const Center(
++                  child: Icon(Icons.broken_image_outlined),
++                ),
++              ),
++            ),
++            if (highlighted)
++              Positioned(
++                left: 10,
++                right: 10,
++                bottom: 10,
++                child: Align(
++                  alignment: Alignment.bottomLeft,
++                  child: Surface(
++                    padding: const EdgeInsets.symmetric(
++                      horizontal: 12,
++                      vertical: 6,
++                    ),
++                    child: Text(
++                      widget.photo.name,
++                      maxLines: 1,
++                      overflow: TextOverflow.ellipsis,
++                      style: const TextStyle(fontSize: 12),
++                    ),
++                  ),
++                ),
++              ),
++            Material(
++              type: MaterialType.transparency,
++              child: InkWell(
++                onTap: widget.onTap,
++                onHover: (value) => setState(() => _hovered = value),
++                onFocusChange: (value) => setState(() => _focused = value),
++              ),
++            ),
++          ],
++        ),
++      ),
++    );
++  }
++}
+diff --git a/pubspec.yaml b/pubspec.yaml
+index c953332..28d08e6 100644
+--- a/pubspec.yaml
++++ b/pubspec.yaml
+@@ -1,7 +1,7 @@
+ name: avara_player
+ description: Avara Player, aplikasi foto, video, dan musik lokal.
+ publish_to: none
+-version: 1.0.2+3
++version: 1.0.3+4
+ 
+ environment:
+   sdk: ">=3.6.0 <4.0.0"
+diff --git a/test/widget_test.dart b/test/widget_test.dart
+index ec44b05..85a1b8e 100644
+--- a/test/widget_test.dart
++++ b/test/widget_test.dart
+@@ -3,6 +3,7 @@ import 'dart:io';
+ import 'package:flutter_test/flutter_test.dart';
+ import 'package:avara_player/core/changelog_dialog.dart';
+ import 'package:avara_player/core/update_service.dart';
++import 'package:avara_player/features/photo/gallery_layout.dart';
+ import 'package:avara_player/features/photo/photo_item.dart';
+ import 'package:avara_player/features/photo/photo_scanner.dart';
+ 
+@@ -49,6 +50,22 @@ void main() {
+     expect(parseRelease({'message': 'Not Found'}), isNull);
+   });
+ 
++  test('tinggi galeri dan bulan aktif', () {
++    // Lebar 906 dengan jarak 2: 5 kolom.
++    final m = GridMetrics(908, 2);
++    expect(m.columns, 5);
++    expect(m.tile, 180);
++    expect(m.hasHero(6), isFalse);
++    expect(m.hasHero(7), isTrue);
++    expect(m.bodyHeight(7), 362);
++    expect(m.bodyHeight(8), 544);
++    expect(m.bodyHeight(5), 180);
++    final starts = sectionStarts([7, 5], m, 100);
++    expect(starts, [100, 462]);
++    expect(sectionAt(starts, 461), 0);
++    expect(sectionAt(starts, 462), 1);
++  });
++
+   test('hanya format yang didukung', () {
+     expect(isSupportedPhoto('a.JPG'), isTrue);
+     expect(isSupportedPhoto('a.heic'), isFalse);

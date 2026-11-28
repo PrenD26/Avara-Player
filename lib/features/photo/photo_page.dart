@@ -42,6 +42,12 @@ class _PhotoPageState extends State<PhotoPage> {
   final _search = TextEditingController();
   final _scroll = ScrollController();
 
+  /// Indeks bulan yang sedang tampil di header. Hanya berubah saat bulan
+  /// berganti, bukan setiap frame gulir.
+  final _section = ValueNotifier<int>(0);
+  List<double> _starts = const [];
+  double _sectionProbe = 20;
+
   /// Tinggi header melayang pada tema Glass.
   static const _glassHeaderSpace = 112.0;
 

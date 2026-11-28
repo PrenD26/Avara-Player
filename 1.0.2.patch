@@ -1,0 +1,542 @@
+diff --git a/AGENTS.md b/AGENTS.md
+index 99443cd..285b9ee 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -34,7 +34,7 @@ sebagai satu-satunya catatan bersama.
+ 7. Gagal membaca file/foto tidak boleh membuat aplikasi mati.
+ 
+ ## Versi dan changelog (wajib untuk semua AI)
+-- Versi sekarang: **1.0.1**. Update berikutnya 1.0.2, 1.0.3, dan seterusnya.
++- Versi sekarang: **1.0.2**. Update berikutnya 1.0.3, 1.0.4, dan seterusnya.
+ - Satu paket update yang diserahkan ke Frend = satu versi. Versi yang sudah
+   diserahkan tidak diubah lagi; perbaikan pun masuk versi baru.
+ - Setiap versi baru, ubah bersamaan:
+@@ -52,14 +52,17 @@ sebagai satu-satunya catatan bersama.
+ - Serahkan sebagai file patch `X.Y.Z.patch` (`git diff`) terhadap kode
+   terbaru, bukan zip penuh. Pastikan lolos `git apply --check`.
+ - Push ke cabang utama menjalankan build; versi baru otomatis jadi Release.
++- Update otomatis bergantung pada nama repo, tag `vX.Y.Z`, dan nama file
++  `AvaraPlayer-Setup-X.Y.Z.exe`. Jangan diubah.
+ - `AppId` di `installer/avara_player.iss` tidak boleh diubah.
+ 
+ ## Status uji
+-- 2026-11-28: kode awal **belum pernah dikompilasi, dites, atau dijalankan**
+-  (Flutter tidak tersedia saat ditulis). Langkah pertama: jalankan workflow
+-  "Build Windows" atau perintah di README, lalu perbarui bagian ini.
++- 2026-11-28: 1.0.1 terbit sebagai Release `v1.0.1` (analisis, tes, dan build
++  lolos); Frend menyatakan aman.
++- 2026-11-28: 1.0.2 **belum dikompilasi atau dijalankan**. Alur update baru
++  bisa diuji penuh saat 1.0.3 terbit.
+ 
+-## Sudah terlaksana (ditulis, menunggu verifikasi)
++## Sudah terlaksana
+ - [x] Kerangka aplikasi, pindah menu, tema Classic/Glass tersimpan
+ - [x] Foto: pilih folder (diingat), pindai subfolder, muat ulang
+ - [x] Foto: galeri per bulan (tanggal ubah file), cari nama file
+@@ -68,13 +71,13 @@ sebagai satu-satunya catatan bersama.
+ - [x] Tes dasar dan build Windows otomatis
+ 
+ - [x] Installer Inno Setup dan GitHub Release otomatis (1.0.1)
++- [x] Cek dan pasang pembaruan dari dalam aplikasi (1.0.2)
+ 
+ ## Sedang dikerjakan
+ - (kosong)
+ 
+ ## Rencana
+ Foto (Claude), berurutan:
+-- [ ] Verifikasi build dan perbaiki temuan
+ - [ ] Uji koleksi besar; cache thumbnail dan pemindaian di isolate bila lambat
+ - [ ] Tanggal ambil dari EXIF
+ - [ ] Slideshow
+@@ -88,7 +91,6 @@ Menu lain:
+ - [ ] Musik dan mini player di bar navigasi
+ 
+ Nanti:
+-- [ ] Cek versi baru dari dalam aplikasi (auto update), rencana 1.0.2
+ - [ ] Google Foto: impor lewat Picker API dan backup. API resmi tidak
+       mengizinkan membaca seluruh perpustakaan (sejak 31 Maret 2025)
+ - [ ] Android (perlu izin media dan pemilih folder yang berbeda)
+@@ -111,3 +113,4 @@ Nanti:
+   ikon Windows di workflow, logo di bar navigasi (belum diuji).
+ - 2026-11-28, Claude: Build 1.0.0, CHANGELOG.md, tampilan changelog di aplikasi.
+ - 2026-11-28, Claude: Build 1.0.1, installer, Release otomatis, aturan patch.
++- 2026-11-28, Claude: Build 1.0.2, pembaruan dari dalam aplikasi (paket `crypto`).
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 89ac418..1da2e50 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -1,5 +1,14 @@
+ # Changelog Avara Player
+ 
++## Build 1.0.2 (28 November 2026)
++
++Pembaruan dari dalam aplikasi.
++
++### Baru
++- Aplikasi mengecek versi baru saat dibuka dan menampilkan isi perubahannya
++- Tombol "Update" untuk mengunduh dan memasang, lalu aplikasi terbuka lagi
++- Tombol "Cek pembaruan" di jendela Pembaruan
++
+ ## Build 1.0.1 (28 November 2026)
+ 
+ Installer Windows.
+diff --git a/installer/avara_player.iss b/installer/avara_player.iss
+index cc6828b..f019619 100644
+--- a/installer/avara_player.iss
++++ b/installer/avara_player.iss
+@@ -34,3 +34,5 @@ Name: "{autodesktop}\Avara Player"; Filename: "{app}\avara_player.exe"; Tasks: d
+ 
+ [Run]
+ Filename: "{app}\avara_player.exe"; Description: "{cm:LaunchProgram,Avara Player}"; Flags: nowait postinstall skipifsilent
++; Update dari dalam aplikasi (mode senyap): buka lagi setelah terpasang.
++Filename: "{app}\avara_player.exe"; Flags: nowait; Check: WizardSilent
+diff --git a/lib/core/app_shell.dart b/lib/core/app_shell.dart
+index 848a5c0..e15884c 100644
+--- a/lib/core/app_shell.dart
++++ b/lib/core/app_shell.dart
+@@ -1,3 +1,5 @@
++import 'dart:io';
++
+ import 'package:flutter/material.dart';
+ 
+ import '../features/music/music_page.dart';
+@@ -6,6 +8,7 @@ import '../features/video/video_page.dart';
+ import 'app_theme.dart';
+ import 'changelog_dialog.dart';
+ import 'settings.dart';
++import 'update_dialog.dart';
+ 
+ /// Kerangka aplikasi: pindah menu dan ganti tema.
+ class AppShell extends StatefulWidget {
+@@ -25,6 +28,16 @@ class _AppShellState extends State<AppShell> {
+ 
+   int _index = 0;
+ 
++  @override
++  void initState() {
++    super.initState();
++    if (Platform.isWindows) {
++      WidgetsBinding.instance.addPostFrameCallback((_) {
++        if (mounted) checkForUpdate(context, silent: true);
++      });
++    }
++  }
++
+   @override
+   Widget build(BuildContext context) {
+     final glass = context.tokens.isGlass;
+diff --git a/lib/core/changelog_dialog.dart b/lib/core/changelog_dialog.dart
+index 0179cbd..ad4e475 100644
+--- a/lib/core/changelog_dialog.dart
++++ b/lib/core/changelog_dialog.dart
+@@ -1,14 +1,16 @@
+ import 'package:flutter/material.dart';
+ import 'package:flutter/services.dart';
+ 
++import 'update_dialog.dart';
++
+ /// Harus sama dengan versi di pubspec.yaml dan CHANGELOG.md.
+-const appVersion = '1.0.1';
++const appVersion = '1.0.2';
+ 
+ Future<void> showChangelog(BuildContext context) {
+   final text = rootBundle.loadString('CHANGELOG.md');
+   return showDialog<void>(
+     context: context,
+-    builder: (context) => AlertDialog(
++    builder: (dialogContext) => AlertDialog(
+       title: const Text('Pembaruan (versi $appVersion)'),
+       content: SizedBox(
+         width: 520,
+@@ -31,7 +33,14 @@ Future<void> showChangelog(BuildContext context) {
+       ),
+       actions: [
+         TextButton(
+-          onPressed: () => Navigator.of(context).pop(),
++          onPressed: () {
++            Navigator.of(dialogContext).pop();
++            checkForUpdate(context);
++          },
++          child: const Text('Cek pembaruan'),
++        ),
++        TextButton(
++          onPressed: () => Navigator.of(dialogContext).pop(),
+           child: const Text('Tutup'),
+         ),
+       ],
+diff --git a/lib/core/update_dialog.dart b/lib/core/update_dialog.dart
+new file mode 100644
+index 0000000..1ac1061
+--- /dev/null
++++ b/lib/core/update_dialog.dart
+@@ -0,0 +1,154 @@
++import 'dart:io';
++
++import 'package:flutter/material.dart';
++
++import 'changelog_dialog.dart';
++import 'update_service.dart';
++
++bool _busy = false;
++
++/// Cek versi baru. Bila [silent], hanya muncul saat ada pembaruan.
++Future<void> checkForUpdate(BuildContext context, {bool silent = false}) async {
++  if (_busy) return;
++  _busy = true;
++  try {
++    ReleaseInfo? release;
++    var failed = false;
++    try {
++      release = await fetchLatestRelease();
++    } catch (_) {
++      failed = true;
++    }
++    if (!context.mounted) return;
++
++    if (release != null && isNewerVersion(release.version, appVersion)) {
++      final found = release;
++      await showDialog<void>(
++        context: context,
++        barrierDismissible: false,
++        builder: (_) => _UpdateDialog(release: found),
++      );
++    } else if (!silent) {
++      ScaffoldMessenger.of(context).showSnackBar(
++        SnackBar(
++          content: Text(
++            failed || release == null
++                ? 'Pembaruan tidak bisa dicek. Periksa internet lalu coba lagi.'
++                : 'Avara Player sudah versi terbaru.',
++          ),
++        ),
++      );
++    }
++  } finally {
++    _busy = false;
++  }
++}
++
++class _UpdateDialog extends StatefulWidget {
++  const _UpdateDialog({required this.release});
++
++  final ReleaseInfo release;
++
++  @override
++  State<_UpdateDialog> createState() => _UpdateDialogState();
++}
++
++class _UpdateDialogState extends State<_UpdateDialog> {
++  HttpClient? _client;
++  double _progress = 0;
++  String? _error;
++
++  bool get _downloading => _client != null;
++
++  Future<void> _update() async {
++    final client = HttpClient();
++    setState(() {
++      _client = client;
++      _progress = 0;
++      _error = null;
++    });
++    try {
++      final file = await downloadInstaller(widget.release, client, (value) {
++        if (mounted && _client == client) setState(() => _progress = value);
++      });
++      // Dibatalkan saat file sedang diperiksa.
++      if (!mounted || _client != client) return;
++      await Process.start(
++        file.path,
++        ['/SILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CLOSEAPPLICATIONS'],
++        mode: ProcessStartMode.detached,
++      );
++      // Aplikasi ditutup agar file bisa ditimpa; installer membukanya lagi.
++      exit(0);
++    } catch (_) {
++      if (!mounted || _client != client) return;
++      setState(() {
++        _client = null;
++        _error = 'Pembaruan gagal. Coba lagi.';
++      });
++    } finally {
++      client.close(force: true);
++    }
++  }
++
++  void _close() {
++    final client = _client;
++    _client = null;
++    client?.close(force: true);
++    Navigator.of(context).pop();
++  }
++
++  @override
++  void dispose() {
++    _client?.close(force: true);
++    super.dispose();
++  }
++
++  @override
++  Widget build(BuildContext context) {
++    final error = _error;
++    return PopScope(
++      canPop: !_downloading,
++      child: AlertDialog(
++        title: Text('Versi ${widget.release.version} tersedia'),
++        content: SizedBox(
++          width: 520,
++          child: Column(
++            mainAxisSize: MainAxisSize.min,
++            crossAxisAlignment: CrossAxisAlignment.start,
++            children: [
++              Flexible(
++                child: SingleChildScrollView(
++                  child: Text(
++                    widget.release.notes
++                        .replaceAll(RegExp(r'^#+ ', multiLine: true), ''),
++                  ),
++                ),
++              ),
++              if (_downloading) ...[
++                const SizedBox(height: 16),
++                LinearProgressIndicator(value: _progress),
++                const SizedBox(height: 8),
++                Text('Mengunduh ${(_progress * 100).round()}%'),
++              ],
++              if (error != null) ...[
++                const SizedBox(height: 16),
++                Text(error),
++              ],
++            ],
++          ),
++        ),
++        actions: [
++          TextButton(
++            onPressed: _close,
++            child: Text(_downloading ? 'Batal' : 'Nanti'),
++          ),
++          FilledButton(
++            onPressed: _downloading ? null : _update,
++            child: const Text('Update'),
++          ),
++        ],
++      ),
++    );
++  }
++}
+diff --git a/lib/core/update_service.dart b/lib/core/update_service.dart
+new file mode 100644
+index 0000000..d629d29
+--- /dev/null
++++ b/lib/core/update_service.dart
+@@ -0,0 +1,142 @@
++import 'dart:async';
++import 'dart:convert';
++import 'dart:io';
++
++import 'package:crypto/crypto.dart';
++
++const _latestUrl =
++    'https://api.github.com/repos/PrenD26/Avara-Player/releases/latest';
++const _downloadPrefix =
++    'https://github.com/prend26/avara-player/releases/download/';
++
++class ReleaseInfo {
++  const ReleaseInfo({
++    required this.version,
++    required this.notes,
++    required this.url,
++    required this.size,
++    this.sha256Hex,
++  });
++
++  final String version;
++  final String notes;
++  final Uri url;
++  final int size;
++
++  /// Sidik jari file dari GitHub; bisa kosong pada rilis tertentu.
++  final String? sha256Hex;
++}
++
++/// true bila [candidate] lebih baru daripada [current] (format X.Y.Z).
++bool isNewerVersion(String candidate, String current) {
++  List<int> parts(String v) =>
++      v.split('.').map((p) => int.tryParse(p) ?? 0).toList();
++  final a = parts(candidate);
++  final b = parts(current);
++  for (var i = 0; i < 3; i++) {
++    final x = i < a.length ? a[i] : 0;
++    final y = i < b.length ? b[i] : 0;
++    if (x != y) return x > y;
++  }
++  return false;
++}
++
++/// Membaca jawaban GitHub. null bila rilis tidak punya installer yang sah.
++ReleaseInfo? parseRelease(Object? json) {
++  if (json is! Map) return null;
++  final tag = json['tag_name'];
++  final assets = json['assets'];
++  if (tag is! String || assets is! List) return null;
++  final version = tag.startsWith('v') ? tag.substring(1) : tag;
++  if (!RegExp(r'^\d+\.\d+\.\d+$').hasMatch(version)) return null;
++
++  for (final asset in assets) {
++    if (asset is! Map) continue;
++    final name = asset['name'];
++    final link = asset['browser_download_url'];
++    final size = asset['size'];
++    if (name != 'AvaraPlayer-Setup-$version.exe') continue;
++    if (link is! String || size is! int) continue;
++    if (!link.toLowerCase().startsWith(_downloadPrefix)) continue;
++    final digest = asset['digest'];
++    final body = json['body'];
++    return ReleaseInfo(
++      version: version,
++      notes: body is String ? body : '',
++      url: Uri.parse(link),
++      size: size,
++      sha256Hex: digest is String && digest.startsWith('sha256:')
++          ? digest.substring(7).toLowerCase()
++          : null,
++    );
++  }
++  return null;
++}
++
++Future<HttpClientResponse> _get(HttpClient client, Uri url) async {
++  client.userAgent = 'AvaraPlayer';
++  client.connectionTimeout = const Duration(seconds: 15);
++  final request = await client.getUrl(url);
++  final response =
++      await request.close().timeout(const Duration(seconds: 30));
++  if (response.statusCode != HttpStatus.ok) {
++    throw HttpException('Kode ${response.statusCode}', uri: url);
++  }
++  return response;
++}
++
++Future<ReleaseInfo?> fetchLatestRelease() async {
++  final client = HttpClient();
++  try {
++    final response = await _get(client, Uri.parse(_latestUrl));
++    final text = await response
++        .transform(utf8.decoder)
++        .join()
++        .timeout(const Duration(seconds: 30));
++    return parseRelease(jsonDecode(text));
++  } finally {
++    client.close(force: true);
++  }
++}
++
++/// Mengunduh installer ke folder sementara dan memeriksa keutuhannya.
++/// Menutup [client] dari luar akan membatalkan unduhan.
++Future<File> downloadInstaller(
++  ReleaseInfo release,
++  HttpClient client,
++  void Function(double progress) onProgress,
++) async {
++  final folder = await Directory.systemTemp.createTemp('avara_update_');
++  final file = File(
++    '${folder.path}${Platform.pathSeparator}'
++    'AvaraPlayer-Setup-${release.version}.exe',
++  );
++  final response = await _get(client, release.url);
++  var received = 0;
++  final sink = file.openWrite();
++  try {
++    await sink.addStream(
++      response.timeout(const Duration(seconds: 60)).map((chunk) {
++        received += chunk.length;
++        if (release.size > 0) {
++          onProgress((received / release.size).clamp(0.0, 1.0));
++        }
++        return chunk;
++      }),
++    );
++  } finally {
++    await sink.close();
++  }
++
++  if (await file.length() != release.size) {
++    throw const FileSystemException('Unduhan tidak lengkap');
++  }
++  final expected = release.sha256Hex;
++  if (expected != null) {
++    final actual = await sha256.bind(file.openRead()).first;
++    if (actual.toString() != expected) {
++      throw const FileSystemException('File unduhan rusak');
++    }
++  }
++  return file;
++}
+diff --git a/pubspec.yaml b/pubspec.yaml
+index e9f5c76..c953332 100644
+--- a/pubspec.yaml
++++ b/pubspec.yaml
+@@ -1,7 +1,7 @@
+ name: avara_player
+ description: Avara Player, aplikasi foto, video, dan musik lokal.
+ publish_to: none
+-version: 1.0.1+2
++version: 1.0.2+3
+ 
+ environment:
+   sdk: ">=3.6.0 <4.0.0"
+@@ -10,6 +10,7 @@ environment:
+ dependencies:
+   flutter:
+     sdk: flutter
++  crypto: ^3.0.3
+   file_selector: ^1.0.3
+   shared_preferences: ^2.3.0
+ 
+diff --git a/test/widget_test.dart b/test/widget_test.dart
+index 54d681e..ec44b05 100644
+--- a/test/widget_test.dart
++++ b/test/widget_test.dart
+@@ -2,6 +2,7 @@ import 'dart:io';
+ 
+ import 'package:flutter_test/flutter_test.dart';
+ import 'package:avara_player/core/changelog_dialog.dart';
++import 'package:avara_player/core/update_service.dart';
+ import 'package:avara_player/features/photo/photo_item.dart';
+ import 'package:avara_player/features/photo/photo_scanner.dart';
+ 
+@@ -20,6 +21,34 @@ void main() {
+     expect(appVersion, version);
+   });
+ 
++  test('perbandingan versi memakai angka', () {
++    expect(isNewerVersion('1.0.10', '1.0.9'), isTrue);
++    expect(isNewerVersion('1.0.2', '1.0.2'), isFalse);
++    expect(isNewerVersion('1.0.1', '1.1.0'), isFalse);
++  });
++
++  test('rilis dibaca hanya bila installernya dari repo ini', () {
++    Map<String, Object> release(String link) => {
++          'tag_name': 'v1.0.3',
++          'body': 'catatan',
++          'assets': [
++            {
++              'name': 'AvaraPlayer-Setup-1.0.3.exe',
++              'browser_download_url': link,
++              'size': 10,
++              'digest': 'sha256:ABC',
++            },
++          ],
++        };
++    const file = 'v1.0.3/AvaraPlayer-Setup-1.0.3.exe';
++    final ok = parseRelease(release(
++        'https://github.com/PrenD26/Avara-Player/releases/download/$file'));
++    expect(ok?.version, '1.0.3');
++    expect(ok?.sha256Hex, 'abc');
++    expect(parseRelease(release('https://example.com/$file')), isNull);
++    expect(parseRelease({'message': 'Not Found'}), isNull);
++  });
++
+   test('hanya format yang didukung', () {
+     expect(isSupportedPhoto('a.JPG'), isTrue);
+     expect(isSupportedPhoto('a.heic'), isFalse);

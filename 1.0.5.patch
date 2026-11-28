@@ -1,0 +1,564 @@
+diff --git a/AGENTS.md b/AGENTS.md
+index d79255a..aa7edb3 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -22,6 +22,10 @@ sebagai satu-satunya catatan bersama.
+ | Musik | `lib/features/music/` | belum ada |
+ | Bersama | `lib/core/`, `lib/main.dart`, `pubspec.yaml` | siapa pun, wajib dicatat |
+ 
++Catatan 2026-11-28: **opencode** mengerjakan Build 1.0.5 (performa dan
++memori menu Foto) atas izin Frend. Kepemilikan folder Foto tetap Claude
++Rendddd; perubahan dicatat di **Titipan** dan **Catatan perubahan**.
++
+ ## Aturan kerja
+ 0. Pakai nama unik di file ini. "Claude Rendddd" adalah agen pemegang Foto;
+    agen lain, termasuk Claude dari akun lain, wajib memakai nama berbeda.
+@@ -36,7 +40,7 @@ sebagai satu-satunya catatan bersama.
+ 7. Gagal membaca file/foto tidak boleh membuat aplikasi mati.
+ 
+ ## Versi dan changelog (wajib untuk semua AI)
+-- Versi sekarang: **1.0.4**. Update berikutnya 1.0.5, 1.0.6, dan seterusnya.
++- Versi sekarang: **1.0.5**. Update berikutnya 1.0.6, 1.0.7, dan seterusnya.
+ - Satu paket update yang diserahkan ke Frend = satu versi. Versi yang sudah
+   diserahkan tidak diubah lagi; perbaikan pun masuk versi baru.
+ - Setiap versi baru, ubah bersamaan:
+@@ -72,6 +76,11 @@ sebagai satu-satunya catatan bersama.
+   bandingkan waktu muat 1.0.3 dan 1.0.4 pada koleksi besar, buka-tutup
+   penampil, mengetik di pencarian, ganti folder, dan muat ulang, di tema
+   Classic dan Glass.
++- 2026-11-28, opencode: 1.0.5 **belum dikompilasi atau dijalankan** (tidak ada
++  Flutter di lingkungan penulis). Perubahan belum diukur. Perlu dicek Frend:
++  `flutter analyze`, `flutter test`, lalu bandingkan RAM dan waktu muat 1.0.4
++  vs 1.0.5 pada koleksi besar, scaling Windows 100% dan 200%, tema Classic
++  dan Glass, serta buka-tutup penampil.
+ 
+ ## Sudah terlaksana
+ - [x] Kerangka aplikasi, pindah menu, tema Classic/Glass tersimpan
+@@ -88,6 +97,9 @@ sebagai satu-satunya catatan bersama.
+       di perangkat, pencarian dengan jeda, ukuran dekode mengikuti kotak,
+       penampil hemat memori dengan pratinjau sementara dan foto sebelah
+       disiapkan lebih dulu (1.0.4)
++- [x] Foto: batas ukuran thumbnail, hanya foto berikutnya yang disiapkan,
++      daftar terurut tanpa sort ulang, cache gambar lebih kecil, dan indeks
++      yang tidak menimpa hasil baik (1.0.5)
+ 
+ ## Sedang dikerjakan
+ - (kosong)
+@@ -139,6 +151,18 @@ Nanti:
+   `PhotoViewer` punya `placeholder`; ada file baru `photo_index.dart`. Bila
+   menambah fitur yang menyaring atau mengurutkan foto, lakukan di
+   `groupPhotos` atau `_regroup()`, bukan di `build`.
++- 2026-11-28, opencode untuk Claude Rendddd: 1.0.5 juga mengubah
++  `lib/features/photo/` atas izin Frend. Tarik 1.0.5 sebelum mengubah menu
++  Foto. Yang berubah: `photo_item.dart` menambah `comparePhotos` dan
++  `groupPhotos` kini menerima `Iterable` serta punya parameter `sorted`;
++  `photo_page.dart` tidak lagi memakai `_photos`, melainkan
++  `SplayTreeSet<PhotoItem> _sorted` yang selalu urut, dan penyimpanan indeks
++  ditunda satu frame; `photo_tile.dart` menambah parameter `maxDecodeSize`
++  (bawaan 512) pada `PhotoTile` dan `maxSize` pada `thumbnailDecodeSize`;
++  `photo_gallery.dart` memakai 1024 untuk foto besar dan 512 untuk kotak;
++  `photo_viewer.dart` hanya menyiapkan foto berikutnya, bukan dua arah.
++  `Surface` di `lib/core/app_theme.dart` kini punya `blur: false` untuk label
++  hover. Filter atau urutan foto tetap dilakukan di `groupPhotos`/`_regroup()`.
+ 
+ ## Catatan perubahan
+ - 2026-11-28, Claude Rendddd: kerangka awal, tema, menu Foto, tes, workflow, dokumen.
+@@ -155,3 +179,8 @@ Nanti:
+   `appVersion` di `lib/core/changelog_dialog.dart`. Tes baru di
+   `test/widget_test.dart`. Indeks foto disimpan di `%LOCALAPPDATA%\AvaraPlayer`
+   (belum diuji).
++- 2026-11-28, opencode: Build 1.0.5, hemat memori dan antisedat menu Foto
++  atas izin Frend. Folder Foto: `photo_item`, `photo_page`, `photo_tile`,
++  `photo_gallery`, `photo_viewer`. Area bersama: `pubspec.yaml`,
++  `appVersion`, `main.dart` (batas `ImageCache`), dan `Surface` di
++  `app_theme.dart` (parameter `blur`). Tes baru di `test/widget_test.dart`.
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index dd3696d..a4589eb 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -1,5 +1,27 @@
+ # Changelog Avara Player
+ 
++## Build 1.0.5 (28 November 2026)
++
++Menu Foto lebih hemat memori dan tidak mudah tersendat.
++
++### Diubah
++- Foto di galeri dimuat dengan ukuran lebih kecil di layar beresolusi
++  tinggi, jadi pemakaian memori turun
++- Penampil layar penuh hanya menyiapkan foto berikutnya, tidak dua foto
++  sekaligus
++- Daftar foto tidak lagi diurutkan ulang setiap kali pemindaian menambah
++  foto; pencarian juga tidak mengurutkan ulang
++- Batas cache gambar diturunkan agar galeri besar tidak menahan terlalu
++  banyak gambar
++- Label nama file saat kursor di atas foto tidak lagi memakai efek kaca
++  buram
++
++### Diperbaiki
++- Daftar foto lama tetap tampil bila muat ulang gagal membaca folder
++- Memilih folder yang gagal tidak lagi membuat aplikasi diam tanpa pesan
++- Indeks foto tidak ditimpa hasil kosong saat sebagian folder tidak terbaca
++- Penyimpanan indeks tidak lagi menahan tampilan saat pemindaian selesai
++
+ ## Build 1.0.4 (28 November 2026)
+ 
+ Menu Foto lebih cepat dan ringan.
+diff --git a/lib/core/app_theme.dart b/lib/core/app_theme.dart
+index cab35ea..05f5a53 100644
+--- a/lib/core/app_theme.dart
++++ b/lib/core/app_theme.dart
+@@ -49,11 +49,19 @@ extension StyleContext on BuildContext {
+ 
+ /// Wadah kontrol: kaca buram pada tema Glass, warna solid pada Classic.
+ class Surface extends StatelessWidget {
+-  const Surface({super.key, required this.child, this.padding});
++  const Surface({
++    super.key,
++    required this.child,
++    this.padding,
++    this.blur = true,
++  });
+ 
+   final Widget child;
+   final EdgeInsetsGeometry? padding;
+ 
++  /// Blur kaca. Matikan untuk elemen yang sering berubah agar tidak berat.
++  final bool blur;
++
+   @override
+   Widget build(BuildContext context) {
+     final tokens = context.tokens;
+@@ -71,7 +79,7 @@ class Surface extends StatelessWidget {
+       ),
+       child: Material(type: MaterialType.transparency, child: child),
+     );
+-    if (!tokens.isGlass) return box;
++    if (!tokens.isGlass || !blur) return box;
+     return ClipRRect(
+       borderRadius: radius,
+       child: BackdropFilter(
+diff --git a/lib/core/changelog_dialog.dart b/lib/core/changelog_dialog.dart
+index f5c17c4..d0300d3 100644
+--- a/lib/core/changelog_dialog.dart
++++ b/lib/core/changelog_dialog.dart
+@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
+ import 'update_dialog.dart';
+ 
+ /// Harus sama dengan versi di pubspec.yaml dan CHANGELOG.md.
+-const appVersion = '1.0.4';
++const appVersion = '1.0.5';
+ 
+ Future<void> showChangelog(BuildContext context) {
+   final text = rootBundle.loadString('CHANGELOG.md');
+diff --git a/lib/features/photo/photo_gallery.dart b/lib/features/photo/photo_gallery.dart
+index d40e6d5..8fd67d5 100644
+--- a/lib/features/photo/photo_gallery.dart
++++ b/lib/features/photo/photo_gallery.dart
+@@ -46,6 +46,7 @@ class PhotoGallery extends StatelessWidget {
+             key: ValueKey(items[i].path),
+             photo: items[i],
+             extent: large ? metrics.heroHeight : metrics.tile,
++            maxDecodeSize: large ? 1024 : 512,
+             onTap: (thumbnail) => onOpen(ordered, start + i, thumbnail),
+           );
+ 
+diff --git a/lib/features/photo/photo_item.dart b/lib/features/photo/photo_item.dart
+index 4b90fab..469cffb 100644
+--- a/lib/features/photo/photo_item.dart
++++ b/lib/features/photo/photo_item.dart
+@@ -69,17 +69,27 @@ class PhotoGroup {
+   final List<PhotoItem> items;
+ }
+ 
++/// Urutan tetap: tanggal terbaru dulu, lalu path.
++int comparePhotos(PhotoItem a, PhotoItem b) {
++  final byDate = b.modified.compareTo(a.modified);
++  return byDate != 0 ? byDate : a.path.compareTo(b.path);
++}
++
+ /// Saring berdasarkan nama file, urutkan terbaru dulu, kelompokkan per bulan.
+ /// Tanggal yang sama diurutkan menurut path agar urutannya selalu tetap.
+-List<PhotoGroup> groupPhotos(List<PhotoItem> photos, {String query = ''}) {
++/// Bila [sorted] true, [photos] sudah urut menurut [comparePhotos].
++List<PhotoGroup> groupPhotos(
++  Iterable<PhotoItem> photos, {
++  String query = '',
++  bool sorted = false,
++}) {
+   final needle = query.trim().toLowerCase();
+-  final matches = needle.isEmpty
+-      ? List<PhotoItem>.of(photos)
+-      : photos.where((p) => p.nameLower.contains(needle)).toList();
+-  matches.sort((a, b) {
+-    final byDate = b.modified.compareTo(a.modified);
+-    return byDate != 0 ? byDate : a.path.compareTo(b.path);
+-  });
++  Iterable<PhotoItem> source = photos;
++  if (needle.isNotEmpty) {
++    source = source.where((p) => p.nameLower.contains(needle));
++  }
++  final matches = source.toList();
++  if (!sorted) matches.sort(comparePhotos);
+ 
+   final groups = <PhotoGroup>[];
+   int? lastKey;
+diff --git a/lib/features/photo/photo_page.dart b/lib/features/photo/photo_page.dart
+index 1160809..eea0af9 100644
+--- a/lib/features/photo/photo_page.dart
++++ b/lib/features/photo/photo_page.dart
+@@ -1,4 +1,5 @@
+ import 'dart:async';
++import 'dart:collection';
+ 
+ import 'package:file_selector/file_selector.dart';
+ import 'package:flutter/material.dart';
+@@ -28,7 +29,8 @@ class PhotoPage extends StatefulWidget {
+ }
+ 
+ class _PhotoPageState extends State<PhotoPage> {
+-  List<PhotoItem> _photos = const [];
++  /// Foto yang sedang tampil, selalu urut menurut [comparePhotos].
++  SplayTreeSet<PhotoItem> _sorted = SplayTreeSet(comparePhotos);
+   List<PhotoGroup> _groups = const [];
+   String _query = '';
+   String? _message;
+@@ -64,7 +66,7 @@ class _PhotoPageState extends State<PhotoPage> {
+ 
+   /// Dihitung hanya saat foto atau kata kunci berubah, bukan di setiap build.
+   void _regroup() {
+-    _groups = groupPhotos(_photos, query: _query);
++    _groups = groupPhotos(_sorted, query: _query, sorted: true);
+   }
+ 
+   void _onSearch(String value) {
+@@ -87,10 +89,17 @@ class _PhotoPageState extends State<PhotoPage> {
+   }
+ 
+   Future<void> _pickFolder() async {
+-    final folder = await getDirectoryPath(confirmButtonText: 'Pilih folder');
+-    if (folder == null || !mounted) return;
+-    await widget.settings.setPhotoFolder(folder);
+-    if (mounted) await _scan(folder, useIndex: true);
++    try {
++      final folder = await getDirectoryPath(confirmButtonText: 'Pilih folder');
++      if (folder == null || !mounted) return;
++      await widget.settings.setPhotoFolder(folder);
++      if (mounted) await _scan(folder, useIndex: true);
++    } catch (_) {
++      if (!mounted) return;
++      ScaffoldMessenger.of(context).showSnackBar(
++        const SnackBar(content: Text('Folder tidak bisa dibuka. Coba lagi.')),
++      );
++    }
+   }
+ 
+   /// Memindai [folder]. Dengan [keep], foto yang sedang tampil dipertahankan
+@@ -109,7 +118,7 @@ class _PhotoPageState extends State<PhotoPage> {
+       _scanning = true;
+       _message = null;
+       if (!keep) {
+-        _photos = const [];
++        _sorted = SplayTreeSet(comparePhotos);
+         _regroup();
+       }
+     });
+@@ -118,52 +127,81 @@ class _PhotoPageState extends State<PhotoPage> {
+       final saved = await _index.load(folder);
+       if (!mounted || id != _scanId) return;
+       if (saved != null && saved.isNotEmpty) {
++        final sorted = SplayTreeSet<PhotoItem>(comparePhotos)..addAll(saved);
+         setState(() {
+-          _photos = saved;
++          _sorted = sorted;
+           _regroup();
+         });
+       }
+     }
+-    _listen(folder, id);
++    _listen(folder, id, keep: keep);
+   }
+ 
+-  void _listen(String folder, int id) {
++  void _listen(String folder, int id, {required bool keep}) {
+     final fresh = <PhotoItem>[];
+     // Tanpa foto yang sudah tampil, hasil ditampilkan bertahap; bila tidak,
+     // daftar lama diganti sekaligus di akhir agar layar tidak berkedip.
+-    final progressive = _photos.isEmpty;
++    final hadBefore = _sorted.isNotEmpty;
++    final progressive = !hadBefore;
+     final clock = Stopwatch()..start();
+ 
+     _scanSub = scanPhotosStream(folder).listen(
+       (batch) {
+         if (!mounted || id != _scanId) return;
+         fresh.addAll(batch.photos);
++        if (progressive) _sorted.addAll(batch.photos);
+         if (batch.done) {
+-          _finishScan(folder, fresh, batch.skippedFolders);
++          _finishScan(
++            folder,
++            fresh,
++            batch.skippedFolders,
++            id,
++            progressive: progressive,
++          );
+         } else if (progressive &&
+             clock.elapsedMilliseconds >= _scanRefreshMillis) {
+           clock.reset();
+-          setState(() {
+-            _photos = List.of(fresh);
+-            _regroup();
+-          });
++          setState(_regroup);
+         }
+       },
+       onError: (Object error) {
+         if (!mounted || id != _scanId) return;
++        final keepOld = keep && hadBefore;
+         setState(() {
+           _scanning = false;
+-          _photos = const [];
+-          _regroup();
+-          _message = 'Folder tidak bisa dibuka. Pilih folder lain.';
++          if (!keepOld) {
++            _sorted = SplayTreeSet(comparePhotos);
++            _regroup();
++            _message = 'Folder tidak bisa dibuka. Pilih folder lain.';
++          }
+         });
++        if (keepOld) {
++          ScaffoldMessenger.of(context).showSnackBar(
++            const SnackBar(
++              content: Text(
++                'Folder tidak bisa dibaca. Daftar lama tetap ditampilkan.',
++              ),
++            ),
++          );
++        }
+       },
+     );
+   }
+ 
+-  void _finishScan(String folder, List<PhotoItem> fresh, int skipped) {
++  void _finishScan(
++    String folder,
++    List<PhotoItem> fresh,
++    int skipped,
++    int id, {
++    required bool progressive,
++  }) {
++    // Saat bertahap, daftar sudah berisi semua hasil. Saat memakai indeks,
++    // daftar lama diganti sekali di akhir agar tidak ada path ganda.
++    final sorted = progressive
++        ? null
++        : (SplayTreeSet<PhotoItem>(comparePhotos)..addAll(fresh));
+     setState(() {
+-      _photos = fresh;
++      if (sorted != null) _sorted = sorted;
+       _regroup();
+       _scanning = false;
+       if (fresh.isEmpty) {
+@@ -172,7 +210,12 @@ class _PhotoPageState extends State<PhotoPage> {
+             : 'Belum ada foto di folder ini.';
+       }
+     });
+-    unawaited(_index.save(folder, fresh));
++    // Jangan timpa indeks yang masih berguna dengan hasil kosong.
++    if (fresh.isEmpty && skipped > 0) return;
++    WidgetsBinding.instance.addPostFrameCallback((_) {
++      if (!mounted || id != _scanId) return;
++      unawaited(_index.save(folder, fresh));
++    });
+   }
+ 
+   void _open(List<PhotoItem> ordered, int index, ImageProvider thumbnail) {
+@@ -212,7 +255,7 @@ class _PhotoPageState extends State<PhotoPage> {
+   }
+ 
+   Widget? _status() {
+-    if (_scanning && _photos.isEmpty) {
++    if (_scanning && _sorted.isEmpty) {
+       return const Center(child: CircularProgressIndicator());
+     }
+     if (widget.settings.photoFolder == null) {
+@@ -255,7 +298,7 @@ class _PhotoPageState extends State<PhotoPage> {
+           onRefresh: folder == null || _scanning
+               ? null
+               : () => _scan(folder, keep: true),
+-          busy: _scanning && _photos.isNotEmpty,
++          busy: _scanning && _sorted.isNotEmpty,
+           title: (builder) => ListenableBuilder(
+             listenable: _scroll,
+             builder: (context, _) {
+diff --git a/lib/features/photo/photo_tile.dart b/lib/features/photo/photo_tile.dart
+index 491a25f..cb6d21f 100644
+--- a/lib/features/photo/photo_tile.dart
++++ b/lib/features/photo/photo_tile.dart
+@@ -9,12 +9,20 @@ import 'photo_item.dart';
+ /// Dibulatkan ke beberapa tingkat agar mengubah ukuran jendela tidak membuat
+ /// semua foto didekode ulang. Ada ruang ekstra 1,5x karena foto tidak persegi
+ /// dipotong ke kotak (BoxFit.cover).
+-int thumbnailDecodeSize(double extent, double devicePixelRatio) {
+-  final wanted = extent * devicePixelRatio * 1.5;
++///
++/// [maxSize] membatasi hasil di layar high-DPI. Tanpa batas, layar 200% bisa
++/// menahan beberapa kali lebih banyak piksel daripada yang terlihat.
++int thumbnailDecodeSize(
++  double extent,
++  double devicePixelRatio, {
++  int maxSize = 512,
++}) {
++  final dpr = devicePixelRatio > 1.5 ? 1.5 : devicePixelRatio;
++  final wanted = extent * dpr * 1.5;
+   for (final size in const [256, 384, 512, 768, 1024, 1536]) {
+-    if (wanted <= size) return size;
++    if (wanted <= size) return size > maxSize ? maxSize : size;
+   }
+-  return 1536;
++  return maxSize;
+ }
+ 
+ /// Pratinjau kecil sebuah foto. Dipakai galeri dan juga penampil sebagai
+@@ -36,6 +44,7 @@ class PhotoTile extends StatefulWidget {
+     required this.photo,
+     required this.extent,
+     required this.onTap,
++    this.maxDecodeSize = 512,
+   });
+ 
+   final PhotoItem photo;
+@@ -43,6 +52,9 @@ class PhotoTile extends StatefulWidget {
+   /// Sisi kotak dalam piksel logis, untuk menentukan ukuran dekode.
+   final double extent;
+ 
++  /// Batas sisi terpanjang hasil dekode; foto besar di awal bulan memakai 1024.
++  final int maxDecodeSize;
++
+   /// Dipanggil dengan pratinjau yang sedang tampil, agar penampil bisa
+   /// memakainya sebagai gambar sementara.
+   final void Function(ImageProvider thumbnail) onTap;
+@@ -62,6 +74,7 @@ class _PhotoTileState extends State<PhotoTile> {
+       thumbnailDecodeSize(
+         widget.extent,
+         MediaQuery.devicePixelRatioOf(context),
++        maxSize: widget.maxDecodeSize,
+       ),
+     );
+     final highlighted = _hovered || _focused;
+@@ -104,6 +117,7 @@ class _PhotoTileState extends State<PhotoTile> {
+                 child: Align(
+                   alignment: Alignment.bottomLeft,
+                   child: Surface(
++                    blur: false,
+                     padding: const EdgeInsets.symmetric(
+                       horizontal: 12,
+                       vertical: 6,
+diff --git a/lib/features/photo/photo_viewer.dart b/lib/features/photo/photo_viewer.dart
+index 9ae8be5..e9940ed 100644
+--- a/lib/features/photo/photo_viewer.dart
++++ b/lib/features/photo/photo_viewer.dart
+@@ -62,13 +62,14 @@ class _PhotoViewerState extends State<PhotoViewer> {
+     );
+   }
+ 
+-  /// Menyiapkan foto di sebelahnya agar perpindahan terasa instan.
++  /// Menyiapkan foto berikutnya agar perpindahan maju terasa instan. Hanya
++  /// satu arah: menyiapkan dua foto sekaligus menambah puluhan MB saat foto
++  /// dibuka.
+   void _precacheAround(int center) {
++    final next = center + 1;
++    if (next >= widget.photos.length) return;
+     final size = _decodeSize(context);
+-    for (final i in [center + 1, center - 1]) {
+-      if (i < 0 || i >= widget.photos.length) continue;
+-      unawaited(precacheImage(_full(i, size), context, onError: (_, __) {}));
+-    }
++    unawaited(precacheImage(_full(next, size), context, onError: (_, __) {}));
+   }
+ 
+   void _go(int delta) {
+diff --git a/lib/main.dart b/lib/main.dart
+index 2f71cfe..ad53d12 100644
+--- a/lib/main.dart
++++ b/lib/main.dart
+@@ -1,4 +1,5 @@
+ import 'package:flutter/material.dart';
++import 'package:flutter/painting.dart';
+ 
+ import 'core/app_shell.dart';
+ import 'core/app_theme.dart';
+@@ -6,6 +7,10 @@ import 'core/settings.dart';
+ 
+ Future<void> main() async {
+   WidgetsFlutterBinding.ensureInitialized();
++  // Batasi cache gambar: galeri besar tidak perlu menahan ratusan MB.
++  PaintingBinding.instance.imageCache
++    ..maximumSize = 300
++    ..maximumSizeBytes = 64 << 20;
+   final settings = await Settings.load();
+   runApp(AvaraPlayerApp(settings: settings));
+ }
+diff --git a/pubspec.yaml b/pubspec.yaml
+index a2b2357..013846c 100644
+--- a/pubspec.yaml
++++ b/pubspec.yaml
+@@ -1,7 +1,7 @@
+ name: avara_player
+ description: Avara Player, aplikasi foto, video, dan musik lokal.
+ publish_to: none
+-version: 1.0.4+5
++version: 1.0.5+6
+ 
+ environment:
+   sdk: ">=3.6.0 <4.0.0"
+diff --git a/test/widget_test.dart b/test/widget_test.dart
+index 9d02c63..6ab1816 100644
+--- a/test/widget_test.dart
++++ b/test/widget_test.dart
+@@ -115,6 +115,27 @@ void main() {
+     expect(groups.single.items.map((p) => p.name), ['a.jpg', 'b.jpg']);
+   });
+ 
++  test('urutan foto: terbaru dulu, path sebagai penentu', () {
++    final day = DateTime(2026, 11, 2);
++    expect(comparePhotos(photo('a.jpg', day), photo('b.jpg', day)), lessThan(0));
++    expect(
++      comparePhotos(
++        photo('a.jpg', day),
++        photo('a.jpg', day.add(const Duration(days: 1))),
++      ),
++      greaterThan(0),
++    );
++  });
++
++  test('daftar yang sudah terurut tidak diurutkan ulang', () {
++    final day = DateTime(2026, 11, 2);
++    final groups = groupPhotos(
++      [photo('b.jpg', day), photo('a.jpg', day)],
++      sorted: true,
++    );
++    expect(groups.single.items.map((p) => p.name), ['b.jpg', 'a.jpg']);
++  });
++
+   test('daftar foto bisa dikodekan datar lalu dibaca kembali', () {
+     final photos = [
+       PhotoItem(
+@@ -177,11 +198,13 @@ void main() {
+     expect(await index.load('C:\\foto'), isNull);
+   });
+ 
+-  test('ukuran dekode dibulatkan ke tingkat tetap', () {
++  test('ukuran dekode dibulatkan dan dibatasi', () {
+     expect(thumbnailDecodeSize(100, 1), 256);
+     expect(thumbnailDecodeSize(180, 1), 384);
+-    expect(thumbnailDecodeSize(180, 2), 768);
+-    expect(thumbnailDecodeSize(362, 1.25), 768);
+-    expect(thumbnailDecodeSize(5000, 2), 1536);
++    expect(thumbnailDecodeSize(180, 2), 512);
++    expect(thumbnailDecodeSize(362, 1.25), 512);
++    expect(thumbnailDecodeSize(5000, 2), 512);
++    expect(thumbnailDecodeSize(5000, 2, maxSize: 1024), 1024);
++    expect(thumbnailDecodeSize(180, 2, maxSize: 1024), 512);
+   });
+ }
