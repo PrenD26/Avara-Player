@@ -1,12 +1,24 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:avara_player/core/changelog_dialog.dart';
 import 'package:avara_player/features/photo/photo_item.dart';
 import 'package:avara_player/features/photo/photo_scanner.dart';
 
 void main() {
   PhotoItem photo(String name, DateTime date) =>
       PhotoItem(path: 'C:\\foto\\$name', modified: date);
+
+  test('versi teratas changelog sama dengan pubspec', () {
+    final version = RegExp(r'^version: ([0-9.]+)\+', multiLine: true)
+        .firstMatch(File('pubspec.yaml').readAsStringSync())!
+        .group(1);
+    final latest = RegExp(r'^## Build ([0-9.]+)', multiLine: true)
+        .firstMatch(File('CHANGELOG.md').readAsStringSync())!
+        .group(1);
+    expect(latest, version);
+    expect(appVersion, version);
+  });
 
   test('hanya format yang didukung', () {
     expect(isSupportedPhoto('a.JPG'), isTrue);

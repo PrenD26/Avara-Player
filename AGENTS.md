@@ -33,6 +33,20 @@ sebagai satu-satunya catatan bersama.
    Ide baru dikerjakan setelah disetujui Frend.
 7. Gagal membaca file/foto tidak boleh membuat aplikasi mati.
 
+## Versi dan changelog (wajib untuk semua AI)
+- Versi sekarang: **1.0.0**. Update berikutnya 1.0.1, 1.0.2, dan seterusnya.
+- Satu paket update yang diserahkan ke Frend = satu versi. Versi yang sudah
+  diserahkan tidak diubah lagi; perbaikan pun masuk versi baru.
+- Setiap versi baru, ubah bersamaan:
+  1. `version:` di `pubspec.yaml` (angka setelah `+` juga naik 1)
+  2. `appVersion` di `lib/core/changelog_dialog.dart`
+  3. Bagian baru **paling atas** di `CHANGELOG.md`:
+     `## Build X.Y.Z (tanggal bulan tahun)`, lalu `### Baru`, `### Diubah`,
+     `### Diperbaiki` seperlunya, dengan nama AI di tiap baris.
+- Changelog dibaca pengguna: bahasa sederhana, hanya yang benar-benar
+  dikerjakan, dan sebutkan bila belum diuji.
+- Ambil nomor versi dari file terbaru agar dua AI tidak memakai nomor sama.
+
 ## Status uji
 - 2026-11-28: kode awal **belum pernah dikompilasi, dites, atau dijalankan**
   (Flutter tidak tersedia saat ditulis). Langkah pertama: jalankan workflow
@@ -86,3 +100,4 @@ Nanti:
 - 2026-11-28, Claude: kerangka awal, tema, menu Foto, tes, workflow, dokumen.
 - 2026-11-28, Claude: ganti nama jadi Avara Player, logo dengan ikon play,
   ikon Windows di workflow, logo di bar navigasi (belum diuji).
+- 2026-11-28, Claude: Build 1.0.0, CHANGELOG.md, tampilan changelog di aplikasi.

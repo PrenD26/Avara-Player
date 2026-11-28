@@ -4,6 +4,7 @@ import '../features/music/music_page.dart';
 import '../features/photo/photo_page.dart';
 import '../features/video/video_page.dart';
 import 'app_theme.dart';
+import 'changelog_dialog.dart';
 import 'settings.dart';
 
 /// Kerangka aplikasi: pindah menu dan ganti tema.
@@ -67,6 +68,11 @@ class _AppShellState extends State<AppShell> {
                 child: Text(_labels[i]),
               ),
             ),
+          IconButton(
+            tooltip: 'Pembaruan',
+            icon: const Icon(Icons.history),
+            onPressed: () => showChangelog(context),
+          ),
           IconButton(
             tooltip: glass ? 'Ganti ke tema Classic' : 'Ganti ke tema Glass',
             icon: const Icon(Icons.contrast),
